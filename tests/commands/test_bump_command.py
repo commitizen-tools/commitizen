@@ -1545,8 +1545,19 @@ def test_bump_detect_legacy_tags_from_scm(
     assert git.tag_exist("v0.4.3") is True
 
 
+@pytest.mark.parametrize(
+    ("extra_args", "expected_version"),
+    [
+        ((), "1.0.1rc1"),
+        (("--build-metadata", "gha"), "1.0.1rc1+gha"),
+    ],
+)
 def test_bump_detect_legacy_tag_with_build_metadata_from_scm(
-    tmp_commitizen_project: Path, util: UtilFixture, capsys: pytest.CaptureFixture
+    tmp_commitizen_project: Path,
+    util: UtilFixture,
+    capsys: pytest.CaptureFixture,
+    extra_args: tuple[str, ...],
+    expected_version: str,
 ):
     """Regression test for #2015."""
     tmp_commitizen_cfg_file = tmp_commitizen_project / "pyproject.toml"
@@ -1573,13 +1584,12 @@ def test_bump_detect_legacy_tag_with_build_metadata_from_scm(
             "--yes",
             "--prerelease",
             "rc",
-            "--build-metadata",
-            "gha",
+            *extra_args,
             "--get-next",
         )
 
     out, _ = capsys.readouterr()
-    assert out.strip() == "1.0.1rc1+gha"
+    assert out.strip() == expected_version
 
 
 def test_bump_warn_but_dont_fail_on_invalid_tags(
