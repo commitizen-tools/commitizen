@@ -1462,6 +1462,34 @@ def test_changelog_only_tag_matching_tag_format_included_suffix_sep(
 
 
 @pytest.mark.usefixtures("tmp_commitizen_project")
+@pytest.mark.freeze_time("2021-06-11")
+def test_changelog_incremental_with_uppercase_tag_format(
+    changelog_path: Path,
+    config_path: Path,
+    util: UtilFixture,
+):
+    """An uppercase character in `tag_format` must not break the incremental changelog.
+
+    Before the fix, the existing changelog was read in lower case, so the latest
+    release title did not match `tag_format` and all versions were written again.
+    """
+    # Arrange
+    with config_path.open("a", encoding="utf-8") as f:
+        f.write('\ntag_format = "Release-${version}"\n')
+    util.create_file_and_commit("feat: new file")
+    util.run_cli("bump", "--changelog", "--yes")
+    util.create_file_and_commit("fix: some fix")
+
+    # Act
+    util.run_cli("bump", "--changelog", "--yes")
+
+    # Assert
+    out = changelog_path.read_text()
+    assert out.startswith("## Release-0.2.1 (2021-06-11)")
+    assert out.count("## Release-0.2.0 (2021-06-11)") == 1
+
+
+@pytest.mark.usefixtures("tmp_commitizen_project")
 def test_changelog_legacy_tags(
     changelog_path: Path,
     config_path: Path,

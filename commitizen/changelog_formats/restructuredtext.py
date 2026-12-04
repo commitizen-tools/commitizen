@@ -24,7 +24,8 @@ class RestructuredText(BaseFormat):
         out_metadata = Metadata()
         unreleased_title_kind: str | tuple[str, str] | None = None
         is_overlined_title = False
-        lines = [line.strip().lower() for line in file.readlines()]
+        # Keep the original case: `tag_format` can contain uppercase characters.
+        lines = [line.strip() for line in file.readlines()]
 
         for index, (first, second, third) in enumerate(
             zip_longest(lines, lines[1:], lines[2:], fillvalue="")
@@ -44,7 +45,7 @@ class RestructuredText(BaseFormat):
             if not title:
                 continue
 
-            if "unreleased" in title:
+            if "unreleased" in title.lower():
                 unreleased_title_kind = kind
                 out_metadata.unreleased_start = index
                 continue
