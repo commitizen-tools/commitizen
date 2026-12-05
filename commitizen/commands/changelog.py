@@ -186,8 +186,8 @@ class Changelog:
         if filename is None:
             raise NotAllowed("Template filename is not set")
 
-        text = Path(filename).read_text(encoding="utf-8")
-        Path(dist).write_text(text, encoding="utf-8")
+        # Copy bytes verbatim so Windows does not translate newlines.
+        Path(dist).write_bytes(Path(filename).read_bytes())
 
     def __call__(self) -> None:
         commit_parser = self.cz.commit_parser

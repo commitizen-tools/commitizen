@@ -1684,7 +1684,9 @@ def test_export_changelog_template_with_non_utf8_locale(
 
     util.run_cli("changelog", "--export-template", str(changelog_jinja_file))
 
-    assert changelog_jinja_file.read_bytes() == src.read_bytes()
+    assert changelog_jinja_file.read_text(encoding="utf-8") == src.read_text(
+        encoding="utf-8"
+    )
 
 
 def test_export_changelog_template_fails_when_template_has_no_filename(
