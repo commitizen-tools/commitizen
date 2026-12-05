@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import io
 import itertools
 from pathlib import Path
 from textwrap import dedent
@@ -1661,6 +1662,29 @@ def test_export_changelog_template_from_plugin(
 
     assert changelog_jinja_file.exists()
     assert changelog_jinja_file.read_text() == tpl
+
+
+def test_export_changelog_template_with_non_utf8_locale(
+    changelog_jinja_file: Path,
+    mock_plugin: BaseCommitizen,
+    changelog_format: ChangelogFormat,
+    tmp_path: Path,
+    util: UtilFixture,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    # pathlib falls back to io.text_encoding when no encoding is given.
+    # Make it return cp949, the locale encoding on Korean Windows.
+    monkeypatch.setattr(
+        io, "text_encoding", lambda encoding, stacklevel=2: encoding or "cp949"
+    )
+    src = tmp_path / changelog_format.template
+    # cp949 cannot decode these UTF-8 bytes, and cannot encode the sparkles
+    src.write_bytes("## 변경 ✨\n".encode())
+    mock_plugin.template_loader = FileSystemLoader(tmp_path)
+
+    util.run_cli("changelog", "--export-template", str(changelog_jinja_file))
+
+    assert changelog_jinja_file.read_bytes() == src.read_bytes()
 
 
 def test_export_changelog_template_fails_when_template_has_no_filename(
