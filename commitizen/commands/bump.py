@@ -334,7 +334,11 @@ class Bump:
 
         if self.changelog_flag:
             changelog_args = {
-                "unreleased_version": new_tag_version,
+                "unreleased_version": (
+                    str(new_version)
+                    if self.config.settings["changelog_use_bare_version"]
+                    else new_tag_version
+                ),
                 "template": self.template,
                 "extras": self.extras,
                 "incremental": True,

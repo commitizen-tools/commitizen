@@ -209,3 +209,84 @@ def test_get_metadata_custom_tag_format(
     changelog.write_text(content)
 
     assert format_with_tags.get_metadata(str(changelog)).latest_version == expected
+
+
+@pytest.mark.parametrize(
+    ("tag_format", "use_bare_version", "line_from_changelog", "output_version"),
+    [
+        pytest.param(
+            "v$version",
+            True,
+            "## 1.0.0 (2021-06-11)",
+            ("1.0.0", "v1.0.0"),
+            id="bare",
+        ),
+        pytest.param(
+            "v$version",
+            True,
+            "## v1.0.0 (2021-06-11)",
+            ("1.0.0", "v1.0.0"),
+            id="tag",
+        ),
+        pytest.param(
+            "v$version",
+            False,
+            "## 1.0.0 (2021-06-11)",
+            None,
+            id="bare-disabled",
+        ),
+        pytest.param(
+            "v$version",
+            True,
+            "## [1.0.0](https://x/compare/v0.9.0...v1.0.0) (2021-06-11)",
+            ("1.0.0", "v1.0.0"),
+            id="bare-before-compare-link",
+        ),
+        pytest.param(
+            "v$major.$minor.$patch$prerelease",
+            True,
+            "## [1.0.0](https://x/compare/v0.9.0...v1.0.0) (2021-06-11)",
+            ("1.0.0", "v1.0.0"),
+            id="bare-before-compare-link-split-format",
+        ),
+        pytest.param(
+            "v$version",
+            True,
+            "## [v1.0.0](https://x/compare/v0.9.0...v1.0.0) (2021-06-11)",
+            ("1.0.0", "v1.0.0"),
+            id="tag-before-compare-link",
+        ),
+        pytest.param(
+            "$version-custom",
+            True,
+            "## 1.0.0-custom (2021-06-11)",
+            ("1.0.0", "1.0.0-custom"),
+            id="tag-with-suffix",
+        ),
+        pytest.param(
+            "v$version",
+            True,
+            "## 1.0.0-custom (2021-06-11)",
+            None,
+            id="bare-invalid-version",
+        ),
+    ],
+)
+def test_parse_version_from_title_use_bare_version(
+    config: BaseConfig,
+    tag_format: str,
+    use_bare_version: bool,
+    line_from_changelog: str,
+    output_version: tuple[str, str] | None,
+):
+    """With `changelog_use_bare_version`, a bare version title gives the tag name (#562)."""
+    # Arrange
+    config.settings["tag_format"] = tag_format
+    config.settings["changelog_use_bare_version"] = use_bare_version
+    format = Markdown(config)
+
+    # Act
+    version = format.parse_version_from_title(line_from_changelog)
+
+    # Assert
+    assert version == output_version
