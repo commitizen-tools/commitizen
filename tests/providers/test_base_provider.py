@@ -91,9 +91,9 @@ def test_json_provider_handles_various_unicode_characters(
     file.write_text(
         (
             "{\n"
-            '  "name": "多言語-имя-árbol",\n'
-            '  "description": "Emoji 😀 – 漢字 – العربية",\n'
-            '  "version": "0.1.0"\n'
+            '    "name": "多言語-имя-árbol",\n'
+            '    "description": "Emoji 😀 – 漢字 – العربية",\n'
+            '    "version": "0.1.0"\n'
             "}\n"
         ),
         encoding="utf-8",
@@ -102,6 +102,15 @@ def test_json_provider_handles_various_unicode_characters(
     provider = get_provider(config)
     assert isinstance(provider, ComposerProvider)
     assert provider.get_version() == "0.1.0"
+
+    provider.set_version("0.2.0")
+    assert file.read_text(encoding="utf-8") == (
+        "{\n"
+        '    "name": "多言語-имя-árbol",\n'
+        '    "description": "Emoji 😀 – 漢字 – العربية",\n'
+        '    "version": "0.2.0"\n'
+        "}\n"
+    )
 
 
 def test_toml_provider_handles_various_unicode_characters(

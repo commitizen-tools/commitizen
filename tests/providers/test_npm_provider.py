@@ -156,3 +156,8 @@ def test_npm_provider_respects_configured_encoding_for_all_files(
     assert '"version": "42.1"' in pkg_text
     assert '"version": "42.1"' in pkg_lock_text
     assert '"version": "42.1"' in pkg_shrinkwrap_text
+
+    # Non-ASCII characters are kept as they are, not escaped
+    assert '"name": "calf\u00e9-n\u00famero"' in pkg_text
+    assert '"name": "calf\u00e9-n\u00famero"' in pkg_lock_text
+    assert '"name": "calf\u00e9-n\u00famero"' in pkg_shrinkwrap_text
