@@ -45,7 +45,7 @@ class JsonConfig(BaseConfig):
 
         config_doc["commitizen"][key] = value
         with smart_open(self.path, "w", encoding=self._settings["encoding"]) as f:
-            json.dump(config_doc, f, indent=2)
+            json.dump(config_doc, f, indent=2, ensure_ascii=False)
         return self
 
     def _parse_setting(self, data: bytes | str) -> None:

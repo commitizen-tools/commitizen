@@ -78,7 +78,10 @@ class JsonProvider(FileProvider):
     def set_version(self, version: str) -> None:
         document = json.loads(self.file.read_text(encoding=self._get_encoding()))
         self.set(document, version)
-        self._write_text(self.file, json.dumps(document, indent=self.indent) + "\n")
+        self._write_text(
+            self.file,
+            json.dumps(document, indent=self.indent, ensure_ascii=False) + "\n",
+        )
 
     def get(self, document: Mapping[str, str]) -> str:
         return document["version"]
