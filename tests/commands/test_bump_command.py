@@ -1631,6 +1631,69 @@ def test_changelog_config_flag_merge_prerelease_only_prerelease_present(
 
 
 @pytest.mark.usefixtures("tmp_commitizen_project")
+@pytest.mark.freeze_time("2025-01-01")
+def test_changelog_config_flag_merge_prerelease_use_bare_version(
+    util: UtilFixture,
+    changelog_path: Path,
+    config_path: Path,
+    file_regression: FileRegressionFixture,
+):
+    """Prereleases with bare version titles are merged into the next release (#562).
+
+    The title of the latest full release (`0.1.0`) must be matched with
+    its tag (`v0.1.0`) to find the start of the merged release.
+    """
+    # Arrange
+    with config_path.open("a") as f:
+        f.write('tag_format = "v$version"\n')
+        f.write("changelog_use_bare_version = true\n")
+        f.write("changelog_merge_prerelease = true\n")
+        f.write("update_changelog_on_bump = true\n")
+        f.write("annotated_tag = true\n")
+    util.create_file_and_commit("feat: initial feature")
+    util.run_cli("bump", "--yes")
+    util.create_file_and_commit("feat: add new output")
+    util.run_cli("bump", "--prerelease", "rc", "--yes")
+    util.create_file_and_commit("fix: output glitch")
+
+    # Act
+    util.run_cli("bump", "--yes")
+
+    # Assert
+    file_regression.check(changelog_path.read_text(), extension=".md")
+
+
+@pytest.mark.usefixtures("tmp_commitizen_project")
+@pytest.mark.freeze_time("2025-01-01")
+def test_changelog_config_flag_merge_prerelease_use_bare_version_legacy_tag(
+    util: UtilFixture,
+    changelog_path: Path,
+    config_path: Path,
+    file_regression: FileRegressionFixture,
+):
+    """The latest full release title (`0.1.0`) is matched with its legacy tag (`ver0.1.0`)."""
+    # Arrange
+    with config_path.open("a") as f:
+        f.write('tag_format = "v$version"\n')
+        f.write('legacy_tag_formats = ["ver$version"]\n')
+        f.write("changelog_use_bare_version = true\n")
+        f.write("changelog_merge_prerelease = true\n")
+        f.write("update_changelog_on_bump = true\n")
+    util.create_file_and_commit("feat: initial feature")
+    util.create_tag("ver0.1.0")
+    util.run_cli("changelog")
+    util.create_file_and_commit("feat: add new output")
+    util.run_cli("bump", "--prerelease", "rc", "--yes")
+    util.create_file_and_commit("fix: output glitch")
+
+    # Act
+    util.run_cli("bump", "--yes")
+
+    # Assert
+    file_regression.check(changelog_path.read_text(), extension=".md")
+
+
+@pytest.mark.usefixtures("tmp_commitizen_project")
 def test_bump_deprecate_files_only(util: UtilFixture):
     util.create_file_and_commit("feat: new file")
     with (

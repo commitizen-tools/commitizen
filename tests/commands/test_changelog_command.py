@@ -1462,6 +1462,148 @@ def test_changelog_only_tag_matching_tag_format_included_suffix_sep(
 
 
 @pytest.mark.usefixtures("tmp_commitizen_project")
+@pytest.mark.freeze_time("2021-06-11")
+def test_changelog_use_bare_version(
+    changelog_path: Path,
+    config_path: Path,
+    file_regression: FileRegressionFixture,
+    util: UtilFixture,
+):
+    """Release titles do not include the `tag_format` prefix (#562)."""
+    # Arrange
+    with config_path.open("a", encoding="utf-8") as f:
+        f.write('\ntag_format = "custom-${version}"\n')
+        f.write("changelog_use_bare_version = true\n")
+    util.create_file_and_commit("feat: new file")
+    util.create_tag("custom-0.1.0")
+    util.create_file_and_commit("feat: another new file")
+    util.create_tag("custom-0.2.0")
+    util.create_file_and_commit("fix: some fix")
+
+    # Act
+    util.run_cli("changelog")
+
+    # Assert
+    file_regression.check(changelog_path.read_text(), extension=".md")
+
+
+@pytest.mark.usefixtures("tmp_commitizen_project")
+@pytest.mark.freeze_time("2021-06-11")
+def test_changelog_use_bare_version_incremental(
+    changelog_path: Path,
+    config_path: Path,
+    file_regression: FileRegressionFixture,
+    util: UtilFixture,
+):
+    """The incremental changelog finds the latest release from a bare version title.
+
+    The title `0.2.0` must be matched with the tag `custom-0.2.0`,
+    else the existing releases are written again.
+    """
+    # Arrange
+    with config_path.open("a", encoding="utf-8") as f:
+        f.write('\ntag_format = "custom-${version}"\n')
+        f.write("changelog_use_bare_version = true\n")
+    util.create_file_and_commit("feat: new file")
+    util.run_cli("bump", "--changelog", "--yes")
+    util.create_file_and_commit("feat: another new file")
+    util.run_cli("bump", "--changelog", "--yes")
+    util.create_file_and_commit("fix: some fix")
+
+    # Act
+    util.run_cli("bump", "--changelog", "--yes")
+
+    # Assert
+    file_regression.check(changelog_path.read_text(), extension=".md")
+
+
+@pytest.mark.usefixtures("tmp_commitizen_project")
+@pytest.mark.freeze_time("2021-06-11")
+def test_changelog_use_bare_version_with_existing_tag_titles(
+    changelog_path: Path,
+    config_path: Path,
+    file_regression: FileRegressionFixture,
+    util: UtilFixture,
+):
+    """An existing changelog with tag names as titles is still updated incrementally.
+
+    This is the case when a project enables `changelog_use_bare_version` later.
+    """
+    # Arrange
+    with config_path.open("a", encoding="utf-8") as f:
+        f.write('\ntag_format = "custom-${version}"\n')
+    util.create_file_and_commit("feat: new file")
+    util.run_cli("bump", "--changelog", "--yes")
+    with config_path.open("a", encoding="utf-8") as f:
+        f.write("changelog_use_bare_version = true\n")
+    util.create_file_and_commit("fix: some fix")
+
+    # Act
+    util.run_cli("bump", "--changelog", "--yes")
+
+    # Assert
+    file_regression.check(changelog_path.read_text(), extension=".md")
+
+
+@pytest.mark.usefixtures("tmp_commitizen_project")
+@pytest.mark.freeze_time("2021-06-11")
+def test_changelog_use_bare_version_legacy_tag(
+    changelog_path: Path,
+    config_path: Path,
+    file_regression: FileRegressionFixture,
+    util: UtilFixture,
+):
+    """A bare version title is matched with a tag in a legacy tag format.
+
+    The title `0.1.0` must be matched with the tag `ver0.1.0`,
+    not with a tag name built from the current `tag_format` (`v0.1.0`).
+    """
+    # Arrange
+    with config_path.open("a", encoding="utf-8") as f:
+        f.write('\ntag_format = "v$version"\n')
+        f.write('legacy_tag_formats = ["ver$version"]\n')
+        f.write("changelog_use_bare_version = true\n")
+    util.create_file_and_commit("feat: initial")
+    util.create_tag("ver0.1.0")
+    util.create_file_and_commit("feat: second")
+    util.run_cli("changelog")
+    util.create_file_and_commit("docs: update changelog")
+
+    # Act
+    util.run_cli("bump", "--changelog", "--yes")
+
+    # Assert
+    file_regression.check(changelog_path.read_text(), extension=".md")
+
+
+@pytest.mark.parametrize(
+    ("use_bare_version", "tag_name", "expected"),
+    [
+        pytest.param(False, "v0.1.0", None, id="disabled"),
+        pytest.param(True, "v0.1.0", "ver0.1.0", id="legacy-tag"),
+        pytest.param(True, "v0.2.0", None, id="no-tag"),
+        pytest.param(True, "", None, id="no-version"),
+    ],
+)
+def test_changelog_find_release_tag(
+    config: BaseConfig, use_bare_version: bool, tag_name: str, expected: str | None
+):
+    """The git tag of a release read from the changelog is found by its version."""
+    # Arrange
+    config.settings["tag_format"] = "v$version"
+    config.settings["legacy_tag_formats"] = ["ver$version"]
+    config.settings["changelog_use_bare_version"] = use_bare_version
+    changelog = Changelog(config, {"unreleased_version": None})
+    tags = [git.GitTag("ver0.1.0", "rev", "2021-06-11")]
+
+    # Act
+    release_tag = changelog._find_release_tag(tag_name, tags)
+
+    # Assert
+    assert release_tag == expected
+
+
+@pytest.mark.usefixtures("tmp_commitizen_project")
 def test_changelog_legacy_tags(
     changelog_path: Path,
     config_path: Path,

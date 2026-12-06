@@ -14,6 +14,8 @@ from commitizen.changelog_formats import (
 from commitizen.exceptions import ChangelogFormatUnknown
 
 if TYPE_CHECKING:
+    from pathlib import Path
+
     from commitizen.config.base_config import BaseConfig
 
 
@@ -61,3 +63,47 @@ def test_get_format_empty_filename_no_setting(config: BaseConfig, filename: str 
 def test_get_format_unknown(config: BaseConfig, filename: str | None):
     with pytest.raises(ChangelogFormatUnknown):
         get_changelog_format(config, filename)
+
+
+BARE_VERSION_CHANGELOGS = {
+    "markdown": "# Changelog\n\n## 1.0.0 (2021-06-11)\n\n- feat: x\n",
+    "asciidoc": "= Changelog\n\n== 1.0.0 (2021-06-11)\n\n* feat: x\n",
+    "textile": "h1. Changelog\n\nh2. 1.0.0 (2021-06-11)\n\n* feat: x\n",
+    "restructuredtext": (
+        "Changelog\n#########\n\n1.0.0 (2021-06-11)\n==================\n\n- feat: x\n"
+    ),
+}
+
+
+@pytest.mark.parametrize(
+    ("name", "content"),
+    [
+        pytest.param(name, content, id=name)
+        for name, content in BARE_VERSION_CHANGELOGS.items()
+    ],
+)
+@pytest.mark.parametrize("use_bare_version", [True, False])
+def test_get_metadata_use_bare_version(
+    config: BaseConfig,
+    tmp_path: Path,
+    name: str,
+    content: str,
+    use_bare_version: bool,
+):
+    """A bare version title is read only with `changelog_use_bare_version` (#562)."""
+    # Arrange
+    config.settings["tag_format"] = "v$version"
+    config.settings["changelog_use_bare_version"] = use_bare_version
+    format = KNOWN_CHANGELOG_FORMATS[name](config)
+    changelog = tmp_path / f"CHANGELOG.{format.extension}"
+    changelog.write_text(content)
+
+    # Act
+    metadata = format.get_metadata(str(changelog))
+
+    # Assert
+    if use_bare_version:
+        assert metadata.latest_version == "1.0.0"
+        assert metadata.latest_version_tag == "v1.0.0"
+    else:
+        assert metadata.latest_version is None

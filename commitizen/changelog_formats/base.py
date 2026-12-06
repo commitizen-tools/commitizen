@@ -8,7 +8,7 @@ from commitizen.changelog import IncrementalMergeInfo, Metadata
 from commitizen.config.base_config import BaseConfig
 from commitizen.git import GitTag
 from commitizen.tags import TagRules, VersionTag
-from commitizen.version_schemes import get_version_scheme
+from commitizen.version_schemes import InvalidVersion, get_version_scheme
 
 from . import ChangelogFormat
 
@@ -19,6 +19,10 @@ if TYPE_CHECKING:
 class BaseFormat(ChangelogFormat, metaclass=ABCMeta):
     """
     Base class to extend to implement a changelog file format.
+
+    Attributes:
+        bare_version_rules: Rules to read release titles without the `tag_format`
+            prefix and suffix. `None` if `changelog_use_bare_version` is disabled.
     """
 
     extension: ClassVar[str] = ""
@@ -28,11 +32,17 @@ class BaseFormat(ChangelogFormat, metaclass=ABCMeta):
         # Constructor needs to be redefined because `Protocol` prevent instantiation by default
         # See: https://bugs.python.org/issue44807
         self.config = config
+        scheme = get_version_scheme(self.config.settings)
         self.tag_rules = TagRules(
-            scheme=get_version_scheme(self.config.settings),
+            scheme=scheme,
             tag_format=self.config.settings["tag_format"],
             legacy_tag_formats=self.config.settings["legacy_tag_formats"],
             ignored_tag_formats=self.config.settings["ignored_tag_formats"],
+        )
+        self.bare_version_rules: TagRules | None = (
+            TagRules(scheme=scheme, tag_format="$version")
+            if self.config.settings["changelog_use_bare_version"]
+            else None
         )
 
     def get_metadata(self, filepath: str) -> Metadata:
@@ -95,6 +105,41 @@ class BaseFormat(ChangelogFormat, metaclass=ABCMeta):
             ):
                 return IncrementalMergeInfo(name=parsed_version.tag, index=index)
         return IncrementalMergeInfo(index=latest_version_index)
+
+    def search_version(self, text: str, last: bool = False) -> VersionTag | None:
+        """
+        Search the version and its tag in a release title.
+
+        If `changelog_use_bare_version` is enabled, the title can contain
+        the version without the `tag_format` prefix and suffix (e.g. `1.0.0`).
+        In this case, the returned tag is built from the version with `tag_format`,
+        to find the git tag of the release.
+        If the title contains both a tag name and a bare version
+        (e.g. a compare link), the first one (the last one if `last` is `True`) is used.
+        A bare version that is not valid for the version scheme is ignored.
+        """
+        version_tag = self.tag_rules.search_version(text, last)
+        if not self.bare_version_rules:
+            return version_tag
+        bare_version_tag = self.bare_version_rules.search_version(text, last)
+        if not bare_version_tag:
+            return version_tag
+        if version_tag:
+            # The bare version regex also matches inside a tag name,
+            # so the tag name is kept on ties.
+            if last:
+                tag_end = text.rfind(version_tag.tag) + len(version_tag.tag)
+                bare_end = text.rfind(bare_version_tag.tag) + len(bare_version_tag.tag)
+                if tag_end >= bare_end:
+                    return version_tag
+            elif text.find(version_tag.tag) <= text.find(bare_version_tag.tag):
+                return version_tag
+        try:
+            tag = self.tag_rules.normalize_tag(bare_version_tag.version)
+        except InvalidVersion:
+            # Not a valid version for the version scheme (e.g. `1.0.0-custom`)
+            return version_tag
+        return VersionTag(bare_version_tag.version, tag)
 
     def parse_version_from_title(self, line: str) -> VersionTag | None:
         """

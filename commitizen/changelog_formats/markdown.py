@@ -20,7 +20,7 @@ class Markdown(BaseFormat):
         m = self.RE_TITLE.match(line)
         if not m:
             return None
-        return self.tag_rules.search_version(m.group("title"))
+        return self.search_version(m.group("title"))
 
     def parse_title_level(self, line: str) -> int | None:
         m = self.RE_TITLE.match(line)

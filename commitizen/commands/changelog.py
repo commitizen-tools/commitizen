@@ -18,7 +18,7 @@ from commitizen.exceptions import (
 )
 from commitizen.git import GitTag, smart_open
 from commitizen.tags import TagRules
-from commitizen.version_schemes import get_version_scheme
+from commitizen.version_schemes import InvalidVersion, get_version_scheme
 
 if TYPE_CHECKING:
     from collections.abc import Generator, Iterable
@@ -115,6 +115,7 @@ class Changelog:
             merge_prereleases=arguments.get("merge_prerelease")
             or self.config.settings["changelog_merge_prerelease"],
         )
+        self.use_bare_version: bool = self.config.settings["changelog_use_bare_version"]
 
         self.template = (
             arguments.get("template")
@@ -159,6 +160,23 @@ class Changelog:
         except ValueError:
             raise NoRevisionError()
         return start_rev
+
+    def _find_release_tag(self, tag_name: str, tags: Iterable[GitTag]) -> str | None:
+        """Find the git tag of a release read from the changelog.
+
+        With `changelog_use_bare_version`, the tag name read from a release title
+        is built with the current `tag_format`, so it can differ from the git tag
+        (e.g. a tag in a legacy tag format). The tag is found by its version instead.
+        Returns `None` if the setting is disabled or no tag is found.
+        """
+        if not self.use_bare_version:
+            return None
+        try:
+            version = self.tag_rules.extract_version(GitTag(tag_name, "", ""))
+        except InvalidVersion:
+            return None
+        tag = self.tag_rules.find_tag_for(tags, version)
+        return tag.name if tag else None
 
     def _write_changelog(
         self, changelog_out: str, lines: list[str], changelog_meta: changelog.Metadata
@@ -214,7 +232,9 @@ class Changelog:
         if self.incremental:
             changelog_meta = self.changelog_format.get_metadata(self.file_name)
             if changelog_meta.latest_version:
-                start_rev = self._find_incremental_rev(
+                start_rev = self._find_release_tag(
+                    changelog_meta.latest_version_tag or "", tags
+                ) or self._find_incremental_rev(
                     strip_local_version(changelog_meta.latest_version_tag or ""), tags
                 )
 
@@ -252,6 +272,7 @@ class Changelog:
                 changelog_meta.unreleased_end = latest_full_release_info.index - 1
 
                 start_rev = latest_full_release_info.name or ""
+                start_rev = self._find_release_tag(start_rev, tags) or start_rev
                 if not start_rev:
                     # Only pre-releases in changelog
                     changelog_meta.latest_version_position = None
@@ -277,6 +298,7 @@ class Changelog:
             changelog_release_hook=self.cz.changelog_release_hook,
             rules=self.tag_rules,
             during_version_bump=self.during_version_bump,
+            use_bare_version=self.use_bare_version,
         )
         if self.change_type_order:
             tree = changelog.generate_ordered_changelog_tree(
