@@ -606,6 +606,30 @@ def test_invalid_tag_included_in_changelog():
     assert rules.include_in_changelog(tag) is False
 
 
+@pytest.mark.parametrize(
+    ("tag_name", "use_bare_version", "expected"),
+    [
+        pytest.param("v1.0.0", False, "v1.0.0", id="disabled"),
+        pytest.param("v1.0.0", True, "1.0.0", id="enabled"),
+        pytest.param("ver1.0.0", True, "1.0.0", id="enabled-legacy-format"),
+        pytest.param("not_a_version", True, "not_a_version", id="enabled-no-match"),
+    ],
+)
+def test_get_release_title(tag_name: str, use_bare_version: bool, expected: str):
+    """The release title is the tag name or the bare version (#562)."""
+    # Arrange
+    tag = git.GitTag(tag_name, "rev", "date")
+    rules = changelog.TagRules(
+        tag_format="v$version", legacy_tag_formats=["ver$version"]
+    )
+
+    # Act
+    title = changelog.get_release_title(tag, rules, use_bare_version)
+
+    # Assert
+    assert title == expected
+
+
 COMMITS_TREE = (
     {
         "version": "v1.2.0",
@@ -1677,6 +1701,7 @@ def test_changelog_file_name_from_args_and_config():
         "ignored_tag_formats": [],
         "incremental": True,
         "changelog_merge_prerelease": True,
+        "changelog_use_bare_version": False,
     }
 
     args = {
