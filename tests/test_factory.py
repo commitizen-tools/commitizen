@@ -121,6 +121,18 @@ def test_factory_plugin_path_file_not_found(tmp_path):
         factory.committer_factory(config)
 
 
+def test_factory_plugin_path_not_a_python_file(tmp_path):
+    # Arrange
+    (tmp_path / "cz_local.txt").write_text(LOCAL_PLUGIN)
+    config = BaseConfig()
+    config.path = tmp_path / "pyproject.toml"
+    config.settings.update({"name": "cz_local", "plugin_path": "cz_local.txt"})
+
+    # Act & Assert
+    with pytest.raises(NoCommitizenFoundException, match="Cannot load"):
+        factory.committer_factory(config)
+
+
 @pytest.mark.parametrize(
     "content",
     [
