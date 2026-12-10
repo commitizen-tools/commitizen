@@ -45,7 +45,6 @@ class BumpArgs(Settings, total=False):
     build_metadata: str | None
     changelog_to_stdout: bool
     changelog: bool
-    check_consistency: bool
     devrelease: int | None
     dry_run: bool
     file_name: str
@@ -101,7 +100,9 @@ class Bump:
         self.changelog_to_stdout = arguments["changelog_to_stdout"]
         self.git_output_to_stderr = arguments["git_output_to_stderr"]
         self.no_verify = arguments["no_verify"]
-        self.check_consistency = arguments["check_consistency"]
+        self.check_consistency = arguments["check_consistency"] or config.settings.get(
+            "check_consistency", False
+        )
         self.retry = arguments["retry"]
         self.pre_bump_hooks = self.config.settings["pre_bump_hooks"]
         self.post_bump_hooks = self.config.settings["post_bump_hooks"]
@@ -321,6 +322,16 @@ class Bump:
         updated_files: list[str] = []
         changelog_file_name = None
         dry_run = self.arguments["dry_run"]
+        if dry_run and self.check_consistency:
+            bump.update_version_in_files(
+                str(current_version),
+                str(new_version),
+                self.bump_settings["version_files"],
+                check_consistency=True,
+                encoding=self.config.settings["encoding"],
+                dry_run=True,
+            )
+
         if self.changelog_flag:
             changelog_args = {
                 "unreleased_version": new_tag_version,

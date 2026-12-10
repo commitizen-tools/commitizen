@@ -41,6 +41,7 @@ class Settings(TypedDict, total=False):
     changelog_incremental: bool
     changelog_merge_prerelease: bool
     changelog_start_rev: str | None
+    check_consistency: bool
     commit_encoding: str | None
     customize: CzSettings
     encoding: str
