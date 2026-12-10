@@ -52,6 +52,7 @@ class Settings(TypedDict, total=False):
     message_length_limit: int
     body_length_limit: int
     name: str
+    plugin_path: str | None
     post_bump_hooks: list[str] | None
     pre_bump_hooks: list[str] | None
     prerelease_offset: int
@@ -82,6 +83,7 @@ ENCODING = "utf-8"
 
 DEFAULT_SETTINGS: Settings = {
     "name": "cz_conventional_commits",
+    "plugin_path": None,
     "version": None,
     "version_files": [],
     "version_provider": "commitizen",

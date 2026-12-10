@@ -19,6 +19,28 @@ See [commitizen_cz_template](https://github.com/commitizen-tools/commitizen_cz_t
 
 See [Third-party plugins](../third-party-plugins/about.md) for more details on how to create a third-party Commitizen plugin.
 
+## Load the rules from a local file
+
+You do not need a package when only one project uses the rules. Put the class in a Python file in the project, and set [`plugin_path`](../config/option.md#plugin_path) to the path of the file:
+
+```python title="scripts/cz_local.py"
+from commitizen.cz.conventional_commits import ConventionalCommitsCz
+
+
+class LocalCz(ConventionalCommitsCz):
+    def changelog_message_builder_hook(self, parsed_message, commit):
+        parsed_message["message"] = f"{parsed_message['message']} ({commit.rev[:7]})"
+        return parsed_message
+```
+
+```toml title="pyproject.toml"
+[tool.commitizen]
+name = "cz_local"
+plugin_path = "scripts/cz_local.py"
+```
+
+The file must define exactly one subclass of `BaseCommitizen`. Classes that the file imports do not count. The name of the rules is the file name without the `.py` suffix.
+
 ## Custom commit rules
 
 Create a Python module, for example `cz_jira.py`.
