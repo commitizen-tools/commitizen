@@ -368,6 +368,7 @@ def test_is_overlined_title(text: str, expected: bool):
             "1.0.0-a1.dev1",
         ),
         pytest.param("new-${version}", "legacy-1.0.0", "1.0.0"),
+        pytest.param("Release-${version}", "Release-1.0.0", "1.0.0"),
     ],
     indirect=["format_with_tags"],
 )

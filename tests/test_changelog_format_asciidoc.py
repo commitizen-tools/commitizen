@@ -197,6 +197,7 @@ def test_get_latest_full_release_no_file(format: AsciiDoc):
             "1.0.0-a1.dev1",
         ),
         pytest.param("new-${version}", "legacy-1.0.0", "1.0.0"),
+        pytest.param("Release-${version}", "Release-1.0.0", "1.0.0"),
     ],
     indirect=["format_with_tags"],
 )

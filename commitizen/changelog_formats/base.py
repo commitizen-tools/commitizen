@@ -47,10 +47,11 @@ class BaseFormat(ChangelogFormat, metaclass=ABCMeta):
         meta = Metadata()
         unreleased_level: int | None = None
         for index, line in enumerate(file):
-            line = line.strip().lower()
+            # Keep the original case: `tag_format` can contain uppercase characters.
+            line = line.strip()
 
             unreleased: int | None = None
-            if "unreleased" in line:
+            if "unreleased" in line.lower():
                 unreleased = self.parse_title_level(line)
             # Try to find beginning and end lines of the unreleased block
             if unreleased:
@@ -84,7 +85,7 @@ class BaseFormat(ChangelogFormat, metaclass=ABCMeta):
         latest_version_index: int | None = None
         for index, line in enumerate(file):
             latest_version_index = index
-            line = line.strip().lower()
+            line = line.strip()
 
             parsed_version = self.parse_version_from_title(line)
             if (
