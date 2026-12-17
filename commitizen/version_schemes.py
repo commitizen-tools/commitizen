@@ -267,9 +267,13 @@ class BaseVersion(_BaseVersion):
             self if base == current_base else cast("BaseVersion", self.scheme(base))
         ).generate_prerelease(prerelease, offset=prerelease_offset)
 
+        # Keep the epoch: dropping it would produce a lower version
+        # than the current one, e.g. 1!1.0.0 -> 1.0.1.
+        epoch = f"{self.epoch}!" if self.epoch else ""
+
         # TODO: post version
         return self.scheme(
-            f"{base}{pre_version}{dev_version}{self.generate_build_metadata(build_metadata)}"
+            f"{epoch}{base}{pre_version}{dev_version}{self.generate_build_metadata(build_metadata)}"
         )  # type: ignore[return-value]
 
     def _get_increment_base(

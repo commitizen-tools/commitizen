@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from commitizen.exceptions import VersionSchemeUnknown
-from commitizen.version_schemes import Pep440, SemVer, get_version_scheme
+from commitizen.version_schemes import Pep440, SemVer, SemVer2, get_version_scheme
 
 if TYPE_CHECKING:
     from pytest_mock import MockerFixture
@@ -66,3 +66,25 @@ def test_warn_if_version_protocol_not_implemented(
     assert "Version scheme any does not implement the VersionProtocol" in str(
         warnings[0].message
     )
+
+
+@pytest.mark.parametrize("scheme", [Pep440, SemVer, SemVer2])
+@pytest.mark.parametrize(
+    ("increment", "expected"),
+    [("PATCH", "1!1.0.1"), ("MINOR", "1!1.1.0"), ("MAJOR", "1!2.0.0")],
+)
+def test_bump_preserves_epoch(scheme, increment, expected):
+    """Bump must keep the PEP 440 epoch.
+
+    Dropping it produces a version lower than the current one,
+    e.g. 1!1.0.0 bumped by PATCH gave 1.0.1.
+    """
+    # Arrange
+    current = scheme("1!1.0.0")
+
+    # Act
+    new_version = current.bump(increment)
+
+    # Assert
+    assert str(new_version) == expected
+    assert new_version > current
