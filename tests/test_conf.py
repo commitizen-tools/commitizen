@@ -482,6 +482,37 @@ class TestJsonConfig:
             "}"
         )
 
+    @pytest.mark.parametrize(
+        ("encoding", "value", "escaped"),
+        [
+            ("cp1252", "\u2713", "\\u2713"),
+            ("utf-8", "\ud83d", "\\ud83d"),
+        ],
+    )
+    def test_set_key_escapes_characters_the_encoding_cannot_hold(
+        self, tmp_path, config_file, encoding, value, escaped
+    ):
+        """A character the encoding cannot hold must not leave a truncated file.
+
+        The output falls back to escaped (ASCII) JSON instead.
+        """
+        # Arrange
+        path = tmp_path / config_file
+        doc = {"commitizen": {"encoding": encoding, "author": value}}
+        content = json.dumps(doc)
+        path.write_text(content, encoding="ascii")
+        json_config = JsonConfig(data=content, path=path)
+
+        # Act
+        json_config.set_key("version", "1.0.0")
+
+        # Assert
+        text = path.read_text(encoding=encoding)
+        assert f'"author": "{escaped}"' in text
+        assert json.loads(text) == {
+            "commitizen": {"encoding": encoding, "author": value, "version": "1.0.0"}
+        }
+
     def test_init_with_invalid_config_content(self, tmp_path, config_file):
         existing_content = "invalid json content"
         path = tmp_path / "commitizen" / config_file

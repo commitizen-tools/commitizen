@@ -19,6 +19,24 @@ if TYPE_CHECKING:
         from typing import Self
 
 
+def dump_json(document: object, *, indent: int, encoding: str) -> str:
+    """Serialize `document` to JSON text that `encoding` can write.
+
+    Non-ASCII characters are kept as they are, as `npm` and `composer` do.
+    If `encoding` cannot hold a character (e.g. `✓` with `cp1252`, or a lone
+    surrogate with `utf-8`), all non-ASCII characters are escaped instead.
+
+    The text is built before the file is opened, so an encoding error cannot
+    leave a truncated file on disk.
+    """
+    text = json.dumps(document, indent=indent, ensure_ascii=False)
+    try:
+        text.encode(encoding)
+    except UnicodeEncodeError:
+        return json.dumps(document, indent=indent)
+    return text
+
+
 class JsonConfig(BaseConfig):
     def __init__(self, *, data: bytes | str, path: Path) -> None:
         super().__init__()
@@ -44,8 +62,10 @@ class JsonConfig(BaseConfig):
             config_doc = json.load(f)
 
         config_doc["commitizen"][key] = value
-        with smart_open(self.path, "w", encoding=self._settings["encoding"]) as f:
-            json.dump(config_doc, f, indent=2, ensure_ascii=False)
+        encoding = self._settings["encoding"]
+        text = dump_json(config_doc, indent=2, encoding=encoding)
+        with smart_open(self.path, "w", encoding=encoding) as f:
+            f.write(text)
         return self
 
     def _parse_setting(self, data: bytes | str) -> None:

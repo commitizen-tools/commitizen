@@ -46,20 +46,13 @@ class NpmProvider(JsonProvider):
             json.loads(self.package_file.read_text(encoding=self._get_encoding())),
             version,
         )
-        self._write_text(
-            self.package_file,
-            json.dumps(package_document, indent=self.indent, ensure_ascii=False) + "\n",
-        )
+        self._write_json(self.package_file, package_document)
         if self.lock_file.is_file():
             lock_document = self.set_lock_version(
                 json.loads(self.lock_file.read_text(encoding=self._get_encoding())),
                 version,
             )
-            self._write_text(
-                self.lock_file,
-                json.dumps(lock_document, indent=self.indent, ensure_ascii=False)
-                + "\n",
-            )
+            self._write_json(self.lock_file, lock_document)
         if self.shrinkwrap_file.is_file():
             shrinkwrap_document = self.set_shrinkwrap_version(
                 json.loads(
@@ -67,11 +60,7 @@ class NpmProvider(JsonProvider):
                 ),
                 version,
             )
-            self._write_text(
-                self.shrinkwrap_file,
-                json.dumps(shrinkwrap_document, indent=self.indent, ensure_ascii=False)
-                + "\n",
-            )
+            self._write_json(self.shrinkwrap_file, shrinkwrap_document)
 
     def get_package_version(self, document: Mapping[str, str]) -> str:
         return document["version"]
