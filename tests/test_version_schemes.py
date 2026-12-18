@@ -6,7 +6,13 @@ from typing import TYPE_CHECKING
 import pytest
 
 from commitizen.exceptions import VersionSchemeUnknown
-from commitizen.version_schemes import Pep440, SemVer, SemVer2, get_version_scheme
+from commitizen.version_schemes import (
+    InvalidVersion,
+    Pep440,
+    SemVer,
+    SemVer2,
+    get_version_scheme,
+)
 
 if TYPE_CHECKING:
     from pytest_mock import MockerFixture
@@ -68,19 +74,18 @@ def test_warn_if_version_protocol_not_implemented(
     )
 
 
-@pytest.mark.parametrize("scheme", [Pep440, SemVer, SemVer2])
 @pytest.mark.parametrize(
     ("increment", "expected"),
     [("PATCH", "1!1.0.1"), ("MINOR", "1!1.1.0"), ("MAJOR", "1!2.0.0")],
 )
-def test_bump_preserves_epoch(scheme, increment, expected):
+def test_pep440_bump_preserves_epoch(increment, expected):
     """Bump must keep the PEP 440 epoch.
 
     Dropping it produces a version lower than the current one,
     e.g. 1!1.0.0 bumped by PATCH gave 1.0.1.
     """
     # Arrange
-    current = scheme("1!1.0.0")
+    current = Pep440("1!1.0.0")
 
     # Act
     new_version = current.bump(increment)
@@ -88,3 +93,11 @@ def test_bump_preserves_epoch(scheme, increment, expected):
     # Assert
     assert str(new_version) == expected
     assert new_version > current
+
+
+@pytest.mark.parametrize("scheme", [SemVer, SemVer2])
+def test_semver_rejects_epoch(scheme):
+    """SemVer has no epoch segment, so an epoch version must fail."""
+    # Act / Assert
+    with pytest.raises(InvalidVersion, match="epoch"):
+        scheme("1!1.0.0")
