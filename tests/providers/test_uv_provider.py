@@ -119,3 +119,20 @@ def test_uv_provider(
 
     file_regression.check(updated_pyproject_toml_content, extension=".toml")
     file_regression.check(updated_uv_lock_content, extension=".lock")
+
+
+def test_uv_provider_without_lock_file(config: BaseConfig, tmp_path, monkeypatch):
+    """`uv.lock` may live elsewhere (a uv workspace keeps it at the root) or be untracked.
+
+    The version in `pyproject.toml` is still bumped, and no `uv.lock` is created.
+    """
+    monkeypatch.chdir(tmp_path)
+    pyproject_toml_file = tmp_path / UvProvider.filename
+    pyproject_toml_file.write_text(PYPROJECT_TOML, encoding="utf-8")
+    config.settings["version_provider"] = "uv"
+
+    provider = get_provider(config)
+    provider.set_version("100.100.100")
+
+    assert provider.get_version() == "100.100.100"
+    assert not (tmp_path / UvProvider.lock_filename).exists()
