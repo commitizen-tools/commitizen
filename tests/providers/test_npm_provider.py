@@ -156,3 +156,39 @@ def test_npm_provider_respects_configured_encoding_for_all_files(
     assert '"version": "42.1"' in pkg_text
     assert '"version": "42.1"' in pkg_lock_text
     assert '"version": "42.1"' in pkg_shrinkwrap_text
+
+
+NPM_LOCKFILE_V1_JSON = """\
+{
+  "name": "whatever",
+  "version": "0.1.0",
+  "lockfileVersion": 1,
+  "requires": true,
+  "dependencies": {}
+}
+"""
+
+NPM_LOCKFILE_V1_EXPECTED = """\
+{
+  "name": "whatever",
+  "version": "42.1",
+  "lockfileVersion": 1,
+  "requires": true,
+  "dependencies": {}
+}
+"""
+
+
+@pytest.mark.parametrize(
+    "filename", [NpmProvider.lock_filename, NpmProvider.shrinkwrap_filename]
+)
+def test_npm_provider_lockfile_v1(config: BaseConfig, chdir: Path, filename: str):
+    """Lockfile v1 (npm 5 and 6) has no "packages" key."""
+    (chdir / NpmProvider.package_filename).write_text(dedent(NPM_PACKAGE_JSON))
+    lock = chdir / filename
+    lock.write_text(dedent(NPM_LOCKFILE_V1_JSON))
+    config.settings["version_provider"] = "npm"
+
+    get_provider(config).set_version("42.1")
+
+    assert lock.read_text() == dedent(NPM_LOCKFILE_V1_EXPECTED)

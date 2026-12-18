@@ -84,12 +84,16 @@ class NpmProvider(JsonProvider):
         self, document: dict[str, Any], version: str
     ) -> dict[str, Any]:
         document["version"] = version
-        document["packages"][""]["version"] = version
+        # lockfileVersion 1 (npm 5 and 6) has no "packages"
+        if "packages" in document:
+            document["packages"][""]["version"] = version
         return document
 
     def set_shrinkwrap_version(
         self, document: dict[str, Any], version: str
     ) -> dict[str, Any]:
         document["version"] = version
-        document["packages"][""]["version"] = version
+        # lockfileVersion 1 (npm 5 and 6) has no "packages"
+        if "packages" in document:
+            document["packages"][""]["version"] = version
         return document
