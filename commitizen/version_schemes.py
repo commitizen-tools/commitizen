@@ -15,7 +15,7 @@ from typing import (
     runtime_checkable,
 )
 
-from packaging.version import InvalidVersion  # noqa: F401 (expose the common exception)
+from packaging.version import InvalidVersion
 from packaging.version import Version as _BaseVersion
 
 from commitizen.defaults import MAJOR, MINOR, PATCH, Settings
@@ -267,8 +267,8 @@ class BaseVersion(_BaseVersion):
             self if base == current_base else cast("BaseVersion", self.scheme(base))
         ).generate_prerelease(prerelease, offset=prerelease_offset)
 
-        # Keep the epoch: dropping it would produce a lower version
-        # than the current one, e.g. 1!1.0.0 -> 1.0.1.
+        # Keep the epoch (PEP 440 only; SemVer rejects it): dropping it
+        # would produce a lower version, e.g. 1!1.0.0 -> 1.0.1.
         epoch = f"{self.epoch}!" if self.epoch else ""
 
         # TODO: post version
@@ -304,12 +304,17 @@ class SemVer(BaseVersion):
     See: https://semver.org/spec/v1.0.0.html
     """
 
+    def __init__(self, version: str) -> None:
+        # SemVer has no epoch segment (that is PEP 440 only), so a
+        # version such as "1!1.0.0" is invalid for this scheme.
+        if "!" in version:
+            raise InvalidVersion(
+                f"Invalid version: '{version}' (epoch is not part of SemVer)"
+            )
+        super().__init__(version)
+
     def __str__(self) -> str:
         parts: list[str] = []
-
-        # Epoch
-        if self.epoch != 0:
-            parts.append(f"{self.epoch}!")
 
         # Release segment
         parts.append(".".join(str(x) for x in self.release))
@@ -354,10 +359,6 @@ class SemVer2(SemVer):
 
     def __str__(self) -> str:
         parts: list[str] = []
-
-        # Epoch
-        if self.epoch != 0:
-            parts.append(f"{self.epoch}!")
 
         # Release segment
         parts.append(".".join(str(x) for x in self.release))
