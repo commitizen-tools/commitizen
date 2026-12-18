@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from typing import TYPE_CHECKING
 
 import pytest
@@ -91,9 +92,9 @@ def test_json_provider_handles_various_unicode_characters(
     file.write_text(
         (
             "{\n"
-            '  "name": "多言語-имя-árbol",\n'
-            '  "description": "Emoji 😀 – 漢字 – العربية",\n'
-            '  "version": "0.1.0"\n'
+            '    "name": "多言語-имя-árbol",\n'
+            '    "description": "Emoji 😀 – 漢字 – العربية",\n'
+            '    "version": "0.1.0"\n'
             "}\n"
         ),
         encoding="utf-8",
@@ -102,6 +103,51 @@ def test_json_provider_handles_various_unicode_characters(
     provider = get_provider(config)
     assert isinstance(provider, ComposerProvider)
     assert provider.get_version() == "0.1.0"
+
+    provider.set_version("0.2.0")
+    assert file.read_text(encoding="utf-8") == (
+        "{\n"
+        '    "name": "多言語-имя-árbol",\n'
+        '    "description": "Emoji 😀 – 漢字 – العربية",\n'
+        '    "version": "0.2.0"\n'
+        "}\n"
+    )
+
+
+@pytest.mark.parametrize(
+    ("encoding", "value", "escaped"),
+    [
+        ("cp1252", "\u2713", "\\u2713"),
+        ("utf-8", "\ud83d", "\\ud83d"),
+    ],
+)
+def test_json_provider_escapes_characters_the_encoding_cannot_hold(
+    config: BaseConfig,
+    chdir: Path,
+    encoding: str,
+    value: str,
+    escaped: str,
+):
+    """A character the encoding cannot hold must not leave a truncated file.
+
+    The output falls back to escaped (ASCII) JSON instead.
+    """
+    # Arrange
+    config.settings["encoding"] = encoding
+    config.settings["version_provider"] = "composer"
+    file = chdir / ComposerProvider.filename
+    file.write_text(
+        json.dumps({"description": value, "version": "0.1.0"}), encoding="ascii"
+    )
+    provider = get_provider(config)
+
+    # Act
+    provider.set_version("0.2.0")
+
+    # Assert
+    assert file.read_text(encoding=encoding) == (
+        f'{{\n    "description": "{escaped}",\n    "version": "0.2.0"\n}}\n'
+    )
 
 
 def test_toml_provider_handles_various_unicode_characters(

@@ -466,6 +466,53 @@ class TestJsonConfig:
         with path.open(encoding="utf-8") as json_file:
             assert json.load(json_file) == {"commitizen": {}}
 
+    def test_set_key_keeps_non_ascii_characters(self, tmp_path, config_file):
+        path = tmp_path / config_file
+        content = '{"commitizen": {"bump_message": "🚀 bump: $new_version"}}'
+        path.write_text(content, encoding="utf-8")
+        json_config = JsonConfig(data=content, path=path)
+        json_config.set_key("version", "1.0.0")
+
+        assert path.read_text(encoding="utf-8") == (
+            "{\n"
+            '  "commitizen": {\n'
+            '    "bump_message": "🚀 bump: $new_version",\n'
+            '    "version": "1.0.0"\n'
+            "  }\n"
+            "}"
+        )
+
+    @pytest.mark.parametrize(
+        ("encoding", "value", "escaped"),
+        [
+            ("cp1252", "\u2713", "\\u2713"),
+            ("utf-8", "\ud83d", "\\ud83d"),
+        ],
+    )
+    def test_set_key_escapes_characters_the_encoding_cannot_hold(
+        self, tmp_path, config_file, encoding, value, escaped
+    ):
+        """A character the encoding cannot hold must not leave a truncated file.
+
+        The output falls back to escaped (ASCII) JSON instead.
+        """
+        # Arrange
+        path = tmp_path / config_file
+        doc = {"commitizen": {"encoding": encoding, "author": value}}
+        content = json.dumps(doc)
+        path.write_text(content, encoding="ascii")
+        json_config = JsonConfig(data=content, path=path)
+
+        # Act
+        json_config.set_key("version", "1.0.0")
+
+        # Assert
+        text = path.read_text(encoding=encoding)
+        assert f'"author": "{escaped}"' in text
+        assert json.loads(text) == {
+            "commitizen": {"encoding": encoding, "author": value, "version": "1.0.0"}
+        }
+
     def test_init_with_invalid_config_content(self, tmp_path, config_file):
         existing_content = "invalid json content"
         path = tmp_path / "commitizen" / config_file
