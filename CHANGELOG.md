@@ -1,3 +1,9 @@
+## v4.20.2 (2026-12-19)
+
+### Fix
+
+- **changelog**: match tag formats with uppercase letters in the changelog (#2148)
+
 ## v4.20.1 (2026-11-24)
 
 ### Fix
