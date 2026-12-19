@@ -109,6 +109,10 @@ Check whether the versions defined in [version_files][version_files] and the ver
 cz bump --check-consistency
 ```
 
+Set `check_consistency = true` under `[tool.commitizen]` to enable this check
+for every bump. Use `cz bump --dry-run --check-consistency` to check the
+version files without writing files or creating a commit or tag.
+
 For example, if we have the following configuration file `pyproject.toml`:
 
 ```toml title="pyproject.toml"

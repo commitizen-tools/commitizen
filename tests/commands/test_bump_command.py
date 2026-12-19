@@ -434,6 +434,59 @@ def test_bump_when_version_inconsistent_in_version_files(
         util.run_cli("bump", "--yes", "--check-consistency")
 
 
+@pytest.mark.parametrize("dry_run", [False, True])
+@pytest.mark.parametrize("use_config", [False, True])
+def test_bump_consistency_rejects_mismatched_version_before_dry_run_exit(
+    tmp_commitizen_project: Path, util: UtilFixture, dry_run: bool, use_config: bool
+) -> None:
+    """A consistency check can be enabled permanently and run without changes."""
+    # Arrange
+    version_file = tmp_commitizen_project / "version.txt"
+    version_file.write_text("0.0.9", encoding="utf-8")
+    config_file = tmp_commitizen_project / "pyproject.toml"
+    with config_file.open("a", encoding="utf-8") as config:
+        config.write('\nversion_files = ["version.txt"]\n')
+        if use_config:
+            config.write("check_consistency = true\n")
+    util.create_file_and_commit("feat: add feature")
+    args = ["--yes"]
+    if dry_run:
+        args.append("--dry-run")
+    if not use_config:
+        args.append("--check-consistency")
+
+    # Act
+    with pytest.raises(CurrentVersionNotFoundError, match=r"not found in version.txt"):
+        util.run_cli("bump", *args)
+
+    # Assert
+    assert version_file.read_text(encoding="utf-8") == "0.0.9"
+    assert not git.tag_exist("0.2.0")
+
+
+def test_bump_consistency_dry_run_does_not_write_files(
+    tmp_commitizen_project: Path, util: UtilFixture
+) -> None:
+    """A valid version passes validation without changing files or creating a tag."""
+    # Arrange
+    version_file = tmp_commitizen_project / "version.txt"
+    version_file.write_text("0.1.0", encoding="utf-8")
+    config_file = tmp_commitizen_project / "pyproject.toml"
+    with config_file.open("a", encoding="utf-8") as config:
+        config.write('\nversion_files = ["version.txt"]\n')
+    util.create_file_and_commit("feat: add feature")
+    config_before = config_file.read_bytes()
+
+    # Act
+    with pytest.raises(DryRunExit):
+        util.run_cli("bump", "--yes", "--dry-run", "--check-consistency")
+
+    # Assert
+    assert version_file.read_text(encoding="utf-8") == "0.1.0"
+    assert config_file.read_bytes() == config_before
+    assert not git.tag_exist("0.2.0")
+
+
 def test_bump_major_version_zero_when_major_is_not_zero(
     tmp_commitizen_project, util: UtilFixture
 ):

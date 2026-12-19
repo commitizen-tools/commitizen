@@ -23,6 +23,7 @@ def update_version_in_files(
     *,
     check_consistency: bool,
     encoding: str,
+    dry_run: bool = False,
 ) -> list[str]:
     """Change old version to the new one in every file given.
 
@@ -30,6 +31,7 @@ def update_version_in_files(
     So for example, your tag could look like `v1.0.0` while your version in
     the package like `1.0.0`.
 
+    In a dry run, check for inconsistencies without writing files.
     Returns the list of updated files.
     """
     updated_files = []
@@ -55,6 +57,9 @@ def update_version_in_files(
                 "The version defined in commitizen configuration and the ones in "
                 "version_files are possibly inconsistent."
             )
+
+        if dry_run:
+            continue
 
         bumped_version_file_content = "".join(bumped_lines)
 
