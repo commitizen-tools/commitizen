@@ -1,3 +1,9 @@
+## v4.20.3 (2026-12-20)
+
+### Fix
+
+- **providers**: bump npm lockfile v1 without a packages key
+
 ## v4.20.2 (2026-12-19)
 
 ### Fix
