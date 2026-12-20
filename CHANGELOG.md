@@ -1,3 +1,10 @@
+## v4.20.4 (2026-12-20)
+
+### Fix
+
+- **version_schemes**: reject epoch in SemVer schemes
+- **version_schemes**: preserve epoch when bumping
+
 ## v4.20.3 (2026-12-20)
 
 ### Fix
