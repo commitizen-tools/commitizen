@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Any, ClassVar
 
 import tomlkit
 
+from commitizen.config.json_config import dump_json
 from commitizen.git import smart_open
 
 if TYPE_CHECKING:
@@ -78,7 +79,13 @@ class JsonProvider(FileProvider):
     def set_version(self, version: str) -> None:
         document = json.loads(self.file.read_text(encoding=self._get_encoding()))
         self.set(document, version)
-        self._write_text(self.file, json.dumps(document, indent=self.indent) + "\n")
+        self._write_json(self.file, document)
+
+    def _write_json(self, path: Path, document: object) -> None:
+        """Write `document` to `path` as JSON, keeping non-ASCII characters if
+        the configured encoding can hold them."""
+        text = dump_json(document, indent=self.indent, encoding=self._get_encoding())
+        self._write_text(path, text + "\n")
 
     def get(self, document: Mapping[str, str]) -> str:
         return document["version"]

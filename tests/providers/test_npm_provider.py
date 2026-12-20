@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from textwrap import dedent
 from typing import TYPE_CHECKING
 
@@ -156,3 +157,52 @@ def test_npm_provider_respects_configured_encoding_for_all_files(
     assert '"version": "42.1"' in pkg_text
     assert '"version": "42.1"' in pkg_lock_text
     assert '"version": "42.1"' in pkg_shrinkwrap_text
+
+    # Non-ASCII characters are kept as they are, not escaped
+    assert '"name": "calf\u00e9-n\u00famero"' in pkg_text
+    assert '"name": "calf\u00e9-n\u00famero"' in pkg_lock_text
+    assert '"name": "calf\u00e9-n\u00famero"' in pkg_shrinkwrap_text
+
+
+@pytest.mark.parametrize(
+    ("encoding", "value", "escaped"),
+    [
+        ("cp1252", "\u2713", "\\u2713"),
+        ("utf-8", "\ud83d", "\\ud83d"),
+    ],
+)
+def test_npm_provider_escapes_characters_the_encoding_cannot_hold(
+    config: BaseConfig,
+    chdir: Path,
+    encoding: str,
+    value: str,
+    escaped: str,
+):
+    """A character the encoding cannot hold must not leave truncated files.
+
+    The output falls back to escaped (ASCII) JSON instead.
+    """
+    # Arrange
+    config.settings["encoding"] = encoding
+    config.settings["version_provider"] = "npm"
+    files = [
+        chdir / NpmProvider.package_filename,
+        chdir / NpmProvider.lock_filename,
+        chdir / NpmProvider.shrinkwrap_filename,
+    ]
+    lock = {"version": "0.1.0", "packages": {"": {"version": "0.1.0"}}}
+    files[0].write_text(
+        json.dumps({"author": value, "version": "0.1.0"}), encoding="ascii"
+    )
+    for file in files[1:]:
+        file.write_text(json.dumps({"author": value, **lock}), encoding="ascii")
+    provider = get_provider(config)
+
+    # Act
+    provider.set_version("42.1")
+
+    # Assert
+    for file in files:
+        text = file.read_text(encoding=encoding)
+        assert f'"author": "{escaped}"' in text
+        assert json.loads(text)["version"] == "42.1"
