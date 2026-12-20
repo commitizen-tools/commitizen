@@ -1,7 +1,6 @@
 version: 2
 updates:
-  -
-    # Maintain dependencies for GitHub Actions
+  - # Maintain dependencies for GitHub Actions
     package-ecosystem: github-actions
     directory: /
     schedule:
@@ -11,8 +10,13 @@ updates:
     commit-message:
       prefix: "ci"
       include: "scope"
-  -
-    # Maintain python dependencies
+    cooldown:
+      default-days: 7
+    groups:
+      all-actions-dependencies:
+        patterns:
+          - "*"
+  - # Maintain python dependencies
     package-ecosystem: pip
     directory: /
     schedule:
@@ -20,5 +24,17 @@ updates:
     labels:
       - dependencies
     commit-message:
-      prefix: "build"
-      include: "scope"
+      prefix: "fix(deps)"
+    cooldown:
+      default-days: 7
+    groups:
+      # Group 1: Main dependencies
+      prod-dependencies:
+        dependency-type: "production" # Targets main dependencies
+        patterns:
+          - "*"
+      # Group 2: Development dependencies
+      dev-dependencies:
+        dependency-type: "development" # Targets dependency-groups
+        patterns:
+          - "*"
