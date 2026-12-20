@@ -97,7 +97,7 @@ def test_discover_external_plugin(mocker):
         "test", "tests.test_factory:Plugin", "commitizen.plugin"
     )
     ep_other_plugin = metadata.EntryPoint(
-        "not-selected", "tests.test_factory::OtherPlugin", "commitizen.not_a_plugin"
+        "not-selected", "tests.test_factory:OtherPlugin", "commitizen.not_a_plugin"
     )
     eps = [ep_plugin, ep_other_plugin]
 
