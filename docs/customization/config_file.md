@@ -174,7 +174,7 @@ Example:
 
 | Parameter   | Type   | Default | Description                                                                                                                                                                                     |
 | ----------- | ------ | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `type`      | `str`  | `None`  | The type of questions. Valid types: `list`, `select`, `input`, etc. The `select` type provides an interactive searchable list interface. [See More][different-question-types]                  |
+| `type`      | `str`  | `None`  | The type of question, passed to `questionary.prompt`. Commitizen uses `list`, `input`, and `confirm`; `list` and `input` are aliases for Questionary's `select` and `text`. Other Questionary prompt types are also supported. See [Supported question types](#supported-question-types).                                                                                  |
 | `name`      | `str`  | `None`  | The key for the value answered by user. It's used in `message_template`                                                                                                                         |
 | `message`   | `str`  | `None`  | Detail description for the question.                                                                                                                                                            |
 | `choices`   | `list` | `None`  | (OPTIONAL) The choices when `type = list` or `type = select`. Either use a list of values or a list of dictionaries with `name` and `value` keys. Keyboard shortcuts can be defined via `key`. See examples above. |
@@ -185,6 +185,19 @@ Example:
 | `use_jk_keys` | `bool` | `True` | (OPTIONAL) Enable/disable j/k keys for navigation in list/select type questions. Set to false if you prefer arrow keys only.                                                                    |
 
 [different-question-types]: https://github.com/tmbo/questionary#different-question-types
+[questionary]: https://github.com/tmbo/questionary
+
+### Supported question types
+
+Commitizen forwards each entry in `questions` to [`questionary.prompt`][questionary], so any prompt type supported by Questionary can be used. Commitizen's built-in rules and examples use these names:
+
+| Name | Questionary equivalent | Notes |
+| ---- | ---------------------- | ----- |
+| `list` | `select` | Backwards-compatible alias. Supports `choices`, `use_shortcuts`, `use_search_filter`, and `use_jk_keys`. |
+| `input` | `text` | Backwards-compatible alias. Supports `multiline`. |
+| `confirm` | `confirm` | Boolean yes/no prompt. |
+
+Other Questionary prompt types include `checkbox`, `password`, `path`, `rawselect`, `autocomplete`, and `press_any_key_to_continue`. `rawlist` is an alias for `rawselect`, and `print` is a special type that displays a message instead of prompting. See [Questionary's prompt types][different-question-types] for their options.
 
 ### Shortcut keys
 
