@@ -1,3 +1,9 @@
+## v4.20.5 (2026-12-20)
+
+### Fix
+
+- **bump**: honor version-file consistency checks in dry runs
+
 ## v4.20.4 (2026-12-20)
 
 ### Fix
