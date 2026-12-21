@@ -537,6 +537,23 @@ def test_breaking_change_content_v1_beta(
 
 
 @pytest.mark.usefixtures("tmp_commitizen_project")
+def test_breaking_change_content_v1_hyphen_footer(
+    capsys: pytest.CaptureFixture,
+    file_regression: FileRegressionFixture,
+    util: UtilFixture,
+):
+    commit_message = (
+        "feat(users): email pattern corrected\n\n"
+        "BREAKING-CHANGE: migrate by renaming user to users"
+    )
+    util.create_file_and_commit(commit_message)
+    with pytest.raises(DryRunExit):
+        util.run_cli("changelog", "--dry-run")
+    out, _ = capsys.readouterr()
+    file_regression.check(out, extension=".md")
+
+
+@pytest.mark.usefixtures("tmp_commitizen_project")
 def test_breaking_change_content_v1_multiline(
     capsys: pytest.CaptureFixture,
     file_regression: FileRegressionFixture,

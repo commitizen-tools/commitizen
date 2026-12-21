@@ -38,12 +38,13 @@ class ConventionalCommitsCz(BaseCommitizen):
     bump_map_major_version_zero: Mapping[str, str | None] = (
         defaults.BUMP_MAP_MAJOR_VERSION_ZERO
     )
-    commit_parser = r"^((?P<change_type>feat|fix|refactor|perf|BREAKING CHANGE)(?:\((?P<scope>[^()\r\n]*)\)|\()?(?P<breaking>!)?|\w+!):\s(?P<message>.*)?"
+    commit_parser = r"^((?P<change_type>feat|fix|refactor|perf|BREAKING[\-\ ]CHANGE)(?:\((?P<scope>[^()\r\n]*)\)|\()?(?P<breaking>!)?|\w+!):\s(?P<message>.*)?"
     change_type_map = {
         "feat": "Feat",
         "fix": "Fix",
         "refactor": "Refactor",
         "perf": "Perf",
+        "BREAKING-CHANGE": "BREAKING CHANGE",
     }
     changelog_pattern = defaults.BUMP_PATTERN
 
