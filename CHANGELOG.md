@@ -1,3 +1,9 @@
+## v4.20.6 (2026-12-21)
+
+### Fix
+
+- **changelog**: list BREAKING-CHANGE footers as breaking changes
+
 ## v4.20.5 (2026-12-20)
 
 ### Fix
