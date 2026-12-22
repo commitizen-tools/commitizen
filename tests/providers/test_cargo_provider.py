@@ -528,3 +528,63 @@ checksum = "123abc"
     provider.set_version("42.1")
     assert file.read_text() == dedent(expected_workspace_toml)
     assert lock_file.read_text() == dedent(expected_lock_content)
+
+
+def test_cargo_provider_workspace_with_root_package(
+    config: BaseConfig,
+    chdir: Path,
+):
+    """
+    The root manifest can be a package and a workspace at the same time.
+
+    The members that inherit the version must be updated in Cargo.lock too,
+    otherwise `cargo build --locked` fails after the bump.
+    """
+    # Arrange
+    (chdir / CargoProvider.filename).write_text(
+        dedent(
+            """\
+            [package]
+            name = "root"
+            version.workspace = true
+
+            [workspace]
+            members = ["crates/*"]
+
+            [workspace.package]
+            version = "0.1.0"
+            """
+        )
+    )
+    for name, version in {
+        "inherits": "version.workspace = true",
+        "fixed": 'version = "0.3.0"',
+    }.items():
+        member = chdir / "crates" / name
+        member.mkdir(parents=True)
+        (member / "Cargo.toml").write_text(f'[package]\nname = "{name}"\n{version}\n')
+    (chdir / "crates" / "README.md").write_text("Not a package")
+    lock_file = chdir / CargoProvider.lock_filename
+    lock_content = """\
+        version = 4
+
+        [[package]]
+        name = "fixed"
+        version = "0.3.0"
+
+        [[package]]
+        name = "inherits"
+        version = "{version}"
+
+        [[package]]
+        name = "root"
+        version = "{version}"
+        """
+    lock_file.write_text(dedent(lock_content.format(version="0.1.0")))
+    config.settings["version_provider"] = "cargo"
+
+    # Act
+    get_provider(config).set_version("42.1")
+
+    # Assert
+    assert lock_file.read_text() == dedent(lock_content.format(version="42.1"))
