@@ -4,7 +4,7 @@ import json
 import os
 import re
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import pytest
 import yaml
@@ -13,7 +13,14 @@ from commitizen import cmd, config, defaults, git
 from commitizen.config.json_config import JsonConfig
 from commitizen.config.toml_config import TomlConfig
 from commitizen.config.yaml_config import YAMLConfig
-from commitizen.exceptions import ConfigFileIsEmpty, InvalidConfigurationError
+from commitizen.exceptions import (
+    ConfigFileIsEmpty,
+    ConfigFileNotFound,
+    InvalidConfigurationError,
+)
+
+if TYPE_CHECKING:
+    from commitizen.config.base_config import BaseConfig
 
 TOML_STR = """
 [tool.commitizen]
@@ -190,6 +197,25 @@ def test_set_key(config_files_manager):
     _conf.set_key("version", "2.0.0")
     cfg = config.read_cfg()
     assert cfg.settings == _new_settings
+
+
+def test_path_returns_path_when_set(config: BaseConfig, tmp_path: Path) -> None:
+    # Arrange
+    path = tmp_path / "pyproject.toml"
+
+    # Act
+    config.path = path
+
+    # Assert
+    assert config.has_path
+    assert config.path == path
+
+
+def test_path_raises_when_not_set(config: BaseConfig) -> None:
+    # Act and Assert
+    assert not config.has_path
+    with pytest.raises(ConfigFileNotFound, match="No configuration file path is set."):
+        _ = config.path
 
 
 class TestReadCfg:

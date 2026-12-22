@@ -16,7 +16,7 @@ uv run poe format
 uv run poe lint
 
 # Check mypy against a specific Python version
-uv run mypy --python-version 3.10
+uv run mypy --python-version 3.11
 
 # Run tests in parallel (may take a while)
 uv run pytest -n auto

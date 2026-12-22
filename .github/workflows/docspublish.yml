@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - master
+      - main
   workflow_dispatch:
 
 jobs:
@@ -20,7 +21,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v7
         with:
-          go-version: '1.25.8'
+          go-version: "1.25.8"
       - name: Set up VHS
         run: |
           sudo apt update
@@ -34,7 +35,7 @@ jobs:
           uv sync --frozen --group base --group script
       - name: Update CLI screenshots
         run: |
-          uv run --no-sync poe doc:screenshots
+          uv run --frozen --no-sync poe doc:screenshots
       - name: Discard cli_interactive regeneration when render inputs are unchanged
         # VHS gif output drifts by a few bytes between runs even when sources are
         # identical, which used to produce a noisy stream of `docs(cli/screenshots)`

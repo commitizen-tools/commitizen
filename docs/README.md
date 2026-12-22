@@ -56,7 +56,7 @@ This standardization makes your commit history more readable and meaningful, whi
 
 Before installing Commitizen, ensure you have:
 
-- [Python](https://www.python.org/downloads/) `3.10+`
+- [Python](https://www.python.org/downloads/) `3.11+`
 - [Git][gitscm] `1.8.5.2+`
 
 ### Installation
@@ -66,6 +66,7 @@ Before installing Commitizen, ensure you have:
 The recommended way to install Commitizen is using [`pipx`](https://pipx.pypa.io/) or [`uv`](https://docs.astral.sh/uv/), which ensures a clean, isolated installation:
 
 **Using pipx:**
+
 ```bash
 # Install Commitizen
 pipx install commitizen
@@ -75,6 +76,7 @@ pipx upgrade commitizen
 ```
 
 **Using uv:**
+
 ```bash
 # Install commitizen
 uv tool install commitizen
@@ -84,6 +86,7 @@ uv tool upgrade commitizen
 ```
 
 **(For macOS users) Using Homebrew:**
+
 ```bash
 brew install commitizen
 ```
@@ -93,16 +96,19 @@ brew install commitizen
 You can add Commitizen to your Python project using any of these package managers:
 
 **Using pip:**
+
 ```bash
 pip install -U commitizen
 ```
 
 **Using conda:**
+
 ```bash
 conda install -c conda-forge commitizen
 ```
 
 **Using Poetry:**
+
 ```bash
 # For Poetry >= 1.2.0
 poetry add commitizen --group dev
@@ -112,11 +118,13 @@ poetry add commitizen --dev
 ```
 
 **Using uv:**
+
 ```bash
 uv add --dev commitizen
 ```
 
 **Using pdm:**
+
 ```bash
 pdm add -d commitizen
 ```
@@ -130,6 +138,7 @@ To get started, run the `cz init` command. This will guide you through the proce
 #### Create Commits
 
 Create standardized commits using:
+
 ```sh
 cz commit
 # or use the shortcut
@@ -137,6 +146,7 @@ cz c
 ```
 
 To sign off your commits:
+
 ```sh
 cz commit -- --signoff
 # or use the shortcut
@@ -148,6 +158,7 @@ For more commit options, run `cz commit --help`.
 #### Version Management
 
 The most common command you'll use is:
+
 ```sh
 cz bump
 ```
@@ -187,11 +198,12 @@ For example, you can use the output of the command `cz changelog --dry-run "$(cz
 Commitizen can automatically validate your commit messages using pre-commit hooks.
 
 1. Add to your `.pre-commit-config.yaml`:
+
 ```yaml
 ---
 repos:
   - repo: https://github.com/commitizen-tools/commitizen
-    rev: master  # Replace with latest tag
+    rev: master # Replace with latest tag
     hooks:
       - id: commitizen
       - id: commitizen-branch
@@ -199,6 +211,7 @@ repos:
 ```
 
 2. Install the hooks:
+
 ```sh
 prek install --hook-type commit-msg --hook-type pre-push
 ```
@@ -209,6 +222,7 @@ prek install --hook-type commit-msg --hook-type pre-push
 | commitizen-branch | pre-push          |
 
 > **Note**: Replace `master` with the [latest tag](https://github.com/commitizen-tools/commitizen/tags) to avoid warnings. You can automatically update this with:
+>
 > ```sh
 > prek autoupdate
 > ```
@@ -225,14 +239,14 @@ Commitizen provides a comprehensive CLI with various commands. Here's the comple
 
 ### Quick Reference
 
-| Command | Description | Alias |
-|---------|-------------|-------|
-| `cz init` | Initialize Commitizen configuration | - |
-| `cz commit` | Create a new commit | `cz c` |
-| `cz bump` | Bump version and update changelog | - |
-| `cz changelog` | Generate changelog | `cz ch` |
-| `cz check` | Validate commit messages | - |
-| `cz version` | Show version information | - |
+| Command        | Description                         | Alias   |
+| -------------- | ----------------------------------- | ------- |
+| `cz init`      | Initialize Commitizen configuration | -       |
+| `cz commit`    | Create a new commit                 | `cz c`  |
+| `cz bump`      | Bump version and update changelog   | -       |
+| `cz changelog` | Generate changelog                  | `cz ch` |
+| `cz check`     | Validate commit messages            | -       |
+| `cz version`   | Show version information            | -       |
 
 ### Additional Resources
 
@@ -306,7 +320,6 @@ For more detailed information about argcomplete configuration and troubleshootin
 ## Star History
 
 [![Star History Chart](https://star-history.dera.page/svg?repos=commitizen-tools/commitizen)](https://star-history.dera.page/#commitizen-tools/commitizen)
-
 
 ## Sponsors
 

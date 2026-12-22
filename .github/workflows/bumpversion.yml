@@ -4,6 +4,10 @@ on:
   push:
     branches:
       - master
+      - main
+    paths:
+      - "commitizen/**"
+      - "pyproject.toml"
 
 jobs:
   bump-version:

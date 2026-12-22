@@ -55,6 +55,7 @@ class Changelog:
 
         self.config = config
 
+        config_path = self.config.path if self.config.has_path else None
         changelog_file_name = arguments.get("file_name") or self.config.settings.get(
             "changelog_file"
         )
@@ -62,11 +63,11 @@ class Changelog:
             raise NotAllowed(
                 "Changelog file name is broken.\n"
                 "Check the flag `--file-name` in the terminal "
-                f"or the setting `changelog_file` in {self.config.path}"
+                f"or the setting `changelog_file` in {config_path}"
             )
         self.file_name = (
-            Path(self.config.path.parent, changelog_file_name).as_posix()
-            if self.config.path is not None
+            Path(config_path.parent, changelog_file_name).as_posix()
+            if config_path is not None
             else changelog_file_name
         )
 

@@ -85,7 +85,7 @@ class Init:
         self.cz = factory.committer_factory(self.config)
 
     def __call__(self) -> None:
-        if self.config.path:
+        if self.config.has_path:
             out.line(f"Config file {self.config.path} already exists")
             return
 

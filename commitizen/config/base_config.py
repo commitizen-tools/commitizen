@@ -4,15 +4,11 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from commitizen.defaults import DEFAULT_SETTINGS, Settings
+from commitizen.exceptions import ConfigFileNotFound
 
 if TYPE_CHECKING:
-    import sys
-
     # Self is Python 3.11+ but backported in typing-extensions
-    if sys.version_info < (3, 11):
-        from typing_extensions import Self
-    else:
-        from typing import Self
+    from typing import Self
 
 
 class BaseConfig:
@@ -32,8 +28,20 @@ class BaseConfig:
         return self._settings
 
     @property
+    def has_path(self) -> bool:
+        """Check whether a configuration file path is available."""
+        return self._path is not None
+
+    @property
     def path(self) -> Path:
-        return self._path  # type: ignore[return-value]
+        """Return the configuration file path.
+
+        Raises:
+            ConfigFileNotFound: If no configuration file path has been set.
+        """
+        if self._path is None:
+            raise ConfigFileNotFound("No configuration file path is set.")
+        return self._path
 
     @path.setter
     def path(self, path: Path) -> None:
