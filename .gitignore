@@ -114,3 +114,5 @@ venv.bak/
 
 # ruff
 .ruff_cache
+
+.direnv

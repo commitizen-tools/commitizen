@@ -9,14 +9,10 @@ from commitizen.exceptions import InvalidConfigurationError
 from .base_config import BaseConfig
 
 if TYPE_CHECKING:
-    import sys
     from pathlib import Path
 
     # Self is Python 3.11+ but backported in typing-extensions
-    if sys.version_info < (3, 11):
-        from typing_extensions import Self
-    else:
-        from typing import Self
+    from typing import Self
 
 
 class TomlConfig(BaseConfig):

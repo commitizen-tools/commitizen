@@ -715,7 +715,7 @@ def main() -> None:
     args = cast("Args", args)
     if args.name:
         conf.update({"name": args.name})
-    elif not conf.path:
+    elif not conf.has_path:
         conf.update({"name": DEFAULT_SETTINGS["name"]})
 
     if args.debug:
