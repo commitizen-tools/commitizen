@@ -8,7 +8,7 @@ license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Santiago Fraire", email = "santiwilly@gmail.com" }]
 maintainers = [
-  { name = "Wei Lee", email = "weilee.rx@gmail.com" },
+  { name = "Wei Lee", email = "dev@wei-lee.me" },
   { name = "Axel H.", email = "noirbizarre@gmail.com" },
   { name = "Tim Hsiung", email = "bear890707@gmail.com" },
 ]
