@@ -77,6 +77,7 @@ commitizen:
 
 _settings: dict[str, Any] = {
     "name": "cz_jira",
+    "plugin_path": None,
     "version": "1.0.0",
     "version_provider": "commitizen",
     "version_scheme": None,
@@ -119,6 +120,7 @@ _settings: dict[str, Any] = {
 
 _new_settings: dict[str, Any] = {
     "name": "cz_jira",
+    "plugin_path": None,
     "version": "2.0.0",
     "version_provider": "commitizen",
     "version_scheme": None,

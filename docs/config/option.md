@@ -13,6 +13,23 @@ Name of the committing rules to use. What we generally call the **commit convent
 
 You can write your own convention, and release it on PyPI, check [Customizing through a Python class](../customization/python_class.md).
 
+## `plugin_path`
+
+Path to a Python file with your own commit rules. Use it to load the rules without a package.
+
+- Type: `str`
+- Default: `None`
+
+A relative path is relative to the directory of the configuration file. The file must define exactly one subclass of `BaseCommitizen`. Commitizen registers the class under the file name without the `.py` suffix. Set [`name`](#name) to this name to use the class.
+
+```toml title="pyproject.toml"
+[tool.commitizen]
+name = "cz_local"
+plugin_path = "scripts/cz_local.py"
+```
+
+See [Load the rules from a local file](../customization/python_class.md#load-the-rules-from-a-local-file) for an example.
+
 ## `version`
 
 Current version.

@@ -67,6 +67,92 @@ def test_factory_fails():
         factory.committer_factory(config)
 
 
+LOCAL_PLUGIN = """\
+from commitizen.cz.conventional_commits import ConventionalCommitsCz
+
+
+class LocalCz(ConventionalCommitsCz):
+    pass
+"""
+
+
+def test_factory_loads_plugin_from_plugin_path(tmp_path):
+    """Load a local plugin file that is not installed (issue #396)."""
+    # Arrange
+    plugins_dir = tmp_path / "plugins"
+    plugins_dir.mkdir()
+    (plugins_dir / "cz_local.py").write_text(LOCAL_PLUGIN)
+    config = BaseConfig()
+    config.path = tmp_path / "pyproject.toml"
+    config.settings.update({"name": "cz_local", "plugin_path": "plugins/cz_local.py"})
+
+    # Act
+    cz = factory.committer_factory(config)
+
+    # Assert
+    assert type(cz).__name__ == "LocalCz"
+    assert isinstance(cz, ConventionalCommitsCz)
+
+
+def test_factory_plugin_path_does_not_replace_other_plugins(tmp_path):
+    # Arrange
+    (tmp_path / "cz_local.py").write_text(LOCAL_PLUGIN)
+    config = BaseConfig()
+    config.path = tmp_path / "pyproject.toml"
+    config.settings.update(
+        {"name": "cz_conventional_commits", "plugin_path": "cz_local.py"}
+    )
+
+    # Act
+    cz = factory.committer_factory(config)
+
+    # Assert
+    assert type(cz) is ConventionalCommitsCz
+
+
+def test_factory_plugin_path_file_not_found(tmp_path):
+    # Arrange
+    config = BaseConfig()
+    config.path = tmp_path / "pyproject.toml"
+    config.settings.update({"name": "cz_local", "plugin_path": "cz_local.py"})
+
+    # Act & Assert
+    with pytest.raises(NoCommitizenFoundException, match="does not exist"):
+        factory.committer_factory(config)
+
+
+def test_factory_plugin_path_not_a_python_file(tmp_path):
+    # Arrange
+    (tmp_path / "cz_local.txt").write_text(LOCAL_PLUGIN)
+    config = BaseConfig()
+    config.path = tmp_path / "pyproject.toml"
+    config.settings.update({"name": "cz_local", "plugin_path": "cz_local.txt"})
+
+    # Act & Assert
+    with pytest.raises(NoCommitizenFoundException, match="Cannot load"):
+        factory.committer_factory(config)
+
+
+@pytest.mark.parametrize(
+    "content",
+    [
+        "x = 1\n",
+        LOCAL_PLUGIN + "\n\nclass OtherCz(ConventionalCommitsCz):\n    pass\n",
+    ],
+    ids=["no_class", "two_classes"],
+)
+def test_factory_plugin_path_needs_one_class(tmp_path, content):
+    # Arrange
+    (tmp_path / "cz_local.py").write_text(content)
+    config = BaseConfig()
+    config.path = tmp_path / "pyproject.toml"
+    config.settings.update({"name": "cz_local", "plugin_path": "cz_local.py"})
+
+    # Act & Assert
+    with pytest.raises(NoCommitizenFoundException, match="exactly one"):
+        factory.committer_factory(config)
+
+
 def test_discover_plugins(tmp_path):
     legacy_plugin_folder = tmp_path / "cz_legacy"
     legacy_plugin_folder.mkdir()
