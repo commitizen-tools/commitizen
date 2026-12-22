@@ -61,3 +61,34 @@ def test_get_format_empty_filename_no_setting(config: BaseConfig, filename: str 
 def test_get_format_unknown(config: BaseConfig, filename: str | None):
     with pytest.raises(ChangelogFormatUnknown):
         get_changelog_format(config, filename)
+
+
+UPPERCASE_TAG_TITLES = {
+    "markdown": "## V1.0.0 (2024-01-01)\n",
+    "asciidoc": "== V1.0.0 (2024-01-01)\n",
+    "textile": "h2. V1.0.0 (2024-01-01)\n",
+    "restructuredtext": "V1.0.0 (2024-01-01)\n-------------------\n",
+}
+
+
+@pytest.mark.parametrize(
+    "name", [pytest.param(name, id=name) for name in UPPERCASE_TAG_TITLES]
+)
+def test_get_metadata_keeps_tag_case(config: BaseConfig, tmp_path, name: str):
+    """A tag format with an uppercase letter (`V$version`) is found in the changelog.
+
+    `cz changelog --incremental` relies on this to know where the last release starts;
+    without it the whole history is written again.
+    """
+    config.settings["changelog_format"] = name
+    config.settings["tag_format"] = "V$version"
+    format = get_changelog_format(config)
+    changelog = tmp_path / f"CHANGELOG.{format.extension}"
+    changelog.write_text(f"{UPPERCASE_TAG_TITLES[name]}\n- feat\n")
+
+    metadata = format.get_metadata(str(changelog))
+
+    assert metadata.latest_version == "1.0.0"
+    assert metadata.latest_version_tag == "V1.0.0"
+    if name != "restructuredtext":  # it has no `get_latest_full_release`
+        assert format.get_latest_full_release(str(changelog)).name == "V1.0.0"

@@ -1,3 +1,180 @@
+## v4.21.0 (2026-12-22)
+
+### Feat
+
+- add Python 3.15 support
+
+## v4.20.6 (2026-12-21)
+
+### Fix
+
+- **changelog**: list BREAKING-CHANGE footers as breaking changes
+
+## v4.20.5 (2026-12-20)
+
+### Fix
+
+- **bump**: honor version-file consistency checks in dry runs
+
+## v4.20.4 (2026-12-20)
+
+### Fix
+
+- **version_schemes**: reject epoch in SemVer schemes
+- **version_schemes**: preserve epoch when bumping
+
+## v4.20.3 (2026-12-20)
+
+### Fix
+
+- **providers**: bump npm lockfile v1 without a packages key
+
+## v4.20.2 (2026-12-19)
+
+### Fix
+
+- **changelog**: match tag formats with uppercase letters in the changelog (#2148)
+
+## v4.20.1 (2026-11-24)
+
+### Fix
+
+- **providers**: write files with the line ending from git core.eol
+
+## v4.20.0 (2026-11-23)
+
+### Feat
+
+- **config**: add the commit_encoding setting for commit message files
+
+### Fix
+
+- **init**: read pyproject.toml as UTF-8
+- **commit**: use the configured encoding for the --edit message file
+
+## v4.19.4 (2026-11-19)
+
+### Fix
+
+- **commit**: honor configured body length limit
+
+## v4.19.3 (2026-10-24)
+
+### Fix
+
+- **scm-provider**: prefer full version over floating tags
+
+## v4.19.2 (2026-10-07)
+
+### Fix
+
+- **tags**: give ignored tag formats precedence over version formats
+
+## v4.19.1 (2026-10-03)
+
+### Refactor
+
+- **bump**: use VersionIncrement ordering for bump detection (#2097)
+
+## v4.19.0 (2026-09-22)
+
+### Feat
+
+- add extensible commit filters
+
+## v4.18.1 (2026-09-13)
+
+### Fix
+
+- preserve blank lines with body length limit (#2080)
+
+## v4.18.0 (2026-08-19)
+
+### Feat
+
+- **commit**: add a tag(--body-length-limit) and a function for command commit (#1849)
+
+## v4.17.1 (2026-08-17)
+
+### Fix
+
+- **init**: skip hook question when no installer is present
+- **init**: use prek when installing hooks if pre-commit is missing
+
+## v4.17.0 (2026-07-29)
+
+### Feat
+
+- **cmd/version**: add support for `--next USE_GIT_COMMITS`
+
+### Fix
+
+- robuster agents
+- **version**: remove next from exclusive group
+- **bump**: use correct type for calling changelog
+
+## v4.16.5 (2026-07-16)
+
+### Fix
+
+- exclude star-history API from lychee link checker (#2029)
+
+## v4.16.4 (2026-06-22)
+
+### Fix
+
+- **providers/cargo**: don't crash on workspace member with fixed version
+
+## v4.16.3 (2026-05-30)
+
+### Fix
+
+- **check**: expand env vars in --rev-range (#2005)
+
+## v4.16.2 (2026-05-15)
+
+### Fix
+
+- **tags**: widen prerelease and devrelease tag regexes for SemVer2 (#1972)
+
+## v4.16.1 (2026-05-15)
+
+### Fix
+
+- **cz_customize**: derive bump_map_major_version_zero from bump_map (#1977)
+
+## v4.16.0 (2026-05-12)
+
+### Feat
+
+- **hooks**: support interactive hooks scripts
+
+## v4.15.1 (2026-05-06)
+
+### Fix
+
+- **security**: prevent command injection via shell=True (CWE-78) (#1941)
+
+## v4.15.0 (2026-05-03)
+
+### Feat
+
+- **version**: add MANUAL_VERSION, --next and --patch to version command (#1724)
+
+## v4.14.0 (2026-05-03)
+
+### Feat
+
+- add `--allow-no-commit` to `changelog` command (#1868)
+
+## v4.13.10 (2026-04-11)
+
+### Fix
+
+- **ci**: use commitizen bot to push tags and commits
+- **init**: set semver2 as default if not python
+- change deprecated value and bump versions
+
 ## v4.13.9 (2026-02-25)
 
 ### Fix

@@ -24,6 +24,7 @@ from commitizen.exceptions import (
 )
 from commitizen.providers import get_provider
 from commitizen.tags import TagRules
+from commitizen.version_increment import VersionIncrement
 from commitizen.version_schemes import (
     Increment,
     InvalidVersion,
@@ -44,7 +45,6 @@ class BumpArgs(Settings, total=False):
     build_metadata: str | None
     changelog_to_stdout: bool
     changelog: bool
-    check_consistency: bool
     devrelease: int | None
     dry_run: bool
     file_name: str
@@ -100,7 +100,9 @@ class Bump:
         self.changelog_to_stdout = arguments["changelog_to_stdout"]
         self.git_output_to_stderr = arguments["git_output_to_stderr"]
         self.no_verify = arguments["no_verify"]
-        self.check_consistency = arguments["check_consistency"]
+        self.check_consistency = arguments["check_consistency"] or config.settings.get(
+            "check_consistency", False
+        )
         self.retry = arguments["retry"]
         self.pre_bump_hooks = self.config.settings["pre_bump_hooks"]
         self.post_bump_hooks = self.config.settings["post_bump_hooks"]
@@ -145,8 +147,8 @@ class Bump:
         return bool(questionary.confirm("Is this the first tag created?").ask())
 
     def _find_increment(self, commits: list[git.GitCommit]) -> Increment | None:
+        """Determine the highest configured increment across candidate commits."""
         # Update the bump map to ensure major version doesn't increment.
-        # self.cz.bump_map = defaults.bump_map_major_version_zero
         bump_map = (
             self.cz.bump_map_major_version_zero
             if self.bump_settings["major_version_zero"]
@@ -158,7 +160,18 @@ class Bump:
             raise NoPatternMapError(
                 f"'{self.config.settings['name']}' rule does not support bump"
             )
-        return bump.find_increment(commits, regex=bump_pattern, increments_map=bump_map)
+
+        commit_messages = (
+            commit.message for commit in self.cz.filter_commits_before_bump(commits)
+        )
+        increment = VersionIncrement.get_highest_by_messages(
+            commit_messages,
+            bump_pattern,
+            bump_map,
+        )
+        if increment == VersionIncrement.NONE:
+            return None
+        return cast("Increment", str(increment))
 
     def _validate_arguments(self, current_version: VersionProtocol) -> None:
         errors: list[str] = []
@@ -309,6 +322,16 @@ class Bump:
         updated_files: list[str] = []
         changelog_file_name = None
         dry_run = self.arguments["dry_run"]
+        if dry_run and self.check_consistency:
+            bump.update_version_in_files(
+                str(current_version),
+                str(new_version),
+                self.bump_settings["version_files"],
+                check_consistency=True,
+                encoding=self.config.settings["encoding"],
+                dry_run=True,
+            )
+
         if self.changelog_flag:
             changelog_args = {
                 "unreleased_version": new_tag_version,

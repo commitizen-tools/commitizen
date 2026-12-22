@@ -305,7 +305,7 @@ For more detailed information about argcomplete configuration and troubleshootin
 
 ## Star History
 
-[![Star History Chart](https://api.star-history.com/svg?repos=commitizen-tools/commitizen)](https://star-history.com/#commitizen-tools/commitizen)
+[![Star History Chart](https://star-history.dera.page/svg?repos=commitizen-tools/commitizen)](https://star-history.dera.page/#commitizen-tools/commitizen)
 
 
 ## Sponsors

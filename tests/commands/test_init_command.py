@@ -121,10 +121,10 @@ def test_init_without_choosing_tag(
 
 @pytest.fixture
 def pre_commit_installed(mocker: MockFixture):
-    # Assume the `pre-commit` is installed
+    # Assume only `pre-commit` is installed
     mocker.patch(
-        "commitizen.project_info.is_pre_commit_installed",
-        return_value=True,
+        "commitizen.project_info.available_hook_installers",
+        return_value=["pre-commit"],
     )
     # And installation success (i.e. no exception raised)
     mocker.patch(
@@ -228,18 +228,161 @@ class TestPreCommitCases:
 
 
 class TestNoPreCommitInstalled:
-    @pytest.mark.usefixtures("default_choice")
-    def test_pre_commit_not_installed(
-        self, mocker: MockFixture, config: BaseConfig, tmp_path, monkeypatch
+    def test_skips_hook_question_when_neither_installer_is_installed(
+        self, mocker: MockFixture, config: BaseConfig, tmp_path, monkeypatch, capsys
     ):
-        # Assume `pre-commit` is not installed
         mocker.patch(
-            "commitizen.project_info.is_pre_commit_installed",
-            return_value=False,
+            "questionary.select",
+            side_effect=[
+                FakeQuestion("pyproject.toml"),
+                FakeQuestion("cz_conventional_commits"),
+                FakeQuestion("commitizen"),
+                FakeQuestion("semver"),
+            ],
+        )
+        mocker.patch("questionary.confirm", return_value=FakeQuestion(True))
+        mocker.patch("questionary.text", return_value=FakeQuestion("$version"))
+        checkbox = mocker.patch("questionary.checkbox")
+        mocker.patch(
+            "commitizen.project_info.available_hook_installers",
+            return_value=[],
         )
         monkeypatch.chdir(tmp_path)
+
+        commands.Init(config)()
+
+        checkbox.assert_not_called()
+        captured = capsys.readouterr()
+        assert "No pre-commit hook detected, skipping question" in captured.out
+        assert Path("pyproject.toml").read_text(encoding="utf-8") == expected_config
+        assert not Path(pre_commit_config_filename).exists()
+
+
+def _init_hook_answers(mocker: MockFixture) -> None:
+    """Stub the interactive init prompts and select hook installation."""
+    mocker.patch(
+        "questionary.select",
+        side_effect=[
+            FakeQuestion("pyproject.toml"),
+            FakeQuestion("cz_conventional_commits"),
+            FakeQuestion("commitizen"),
+            FakeQuestion("semver"),
+        ],
+    )
+    mocker.patch("questionary.confirm", return_value=FakeQuestion(True))
+    mocker.patch("questionary.text", return_value=FakeQuestion("$version"))
+    mocker.patch(
+        "questionary.checkbox",
+        return_value=FakeQuestion(["commit-msg", "pre-push"]),
+    )
+
+
+class TestHookInstallerSelection:
+    def test_uses_prek_when_only_prek_is_installed(
+        self, mocker: MockFixture, config: BaseConfig, tmp_path, monkeypatch
+    ):
+        _init_hook_answers(mocker)
+        mocker.patch(
+            "commitizen.project_info.available_hook_installers",
+            return_value=["prek"],
+        )
+        run = mocker.patch(
+            "commitizen.cmd.run",
+            return_value=cmd.Command("", "", b"", b"", 0),
+        )
+        monkeypatch.chdir(tmp_path)
+
+        commands.Init(config)()
+
+        run.assert_any_call(
+            ["prek", "install", "--hook-type", "commit-msg", "--hook-type", "pre-push"]
+        )
+
+    def test_asks_when_both_installers_are_present(
+        self, mocker: MockFixture, config: BaseConfig, tmp_path, monkeypatch
+    ):
+        mocker.patch(
+            "questionary.select",
+            side_effect=[
+                FakeQuestion("pyproject.toml"),
+                FakeQuestion("cz_conventional_commits"),
+                FakeQuestion("commitizen"),
+                FakeQuestion("semver"),
+                FakeQuestion("prek"),
+            ],
+        )
+        mocker.patch("questionary.confirm", return_value=FakeQuestion(True))
+        mocker.patch("questionary.text", return_value=FakeQuestion("$version"))
+        mocker.patch(
+            "questionary.checkbox",
+            return_value=FakeQuestion(["commit-msg"]),
+        )
+        mocker.patch(
+            "commitizen.project_info.available_hook_installers",
+            return_value=["pre-commit", "prek"],
+        )
+        run = mocker.patch(
+            "commitizen.cmd.run",
+            return_value=cmd.Command("", "", b"", b"", 0),
+        )
+        monkeypatch.chdir(tmp_path)
+
+        commands.Init(config)()
+
+        run.assert_any_call(["prek", "install", "--hook-type", "commit-msg"])
+
+    def test_uses_pre_commit_when_only_pre_commit_is_installed(
+        self, mocker: MockFixture, config: BaseConfig, tmp_path, monkeypatch
+    ):
+        _init_hook_answers(mocker)
+        mocker.patch(
+            "commitizen.project_info.available_hook_installers",
+            return_value=["pre-commit"],
+        )
+        run = mocker.patch(
+            "commitizen.cmd.run",
+            return_value=cmd.Command("", "", b"", b"", 0),
+        )
+        monkeypatch.chdir(tmp_path)
+
+        commands.Init(config)()
+
+        run.assert_any_call(
+            [
+                "pre-commit",
+                "install",
+                "--hook-type",
+                "commit-msg",
+                "--hook-type",
+                "pre-push",
+            ]
+        )
+
+    def test_fails_when_installer_disappears_between_prompt_and_install(
+        self, mocker: MockFixture, config: BaseConfig, tmp_path, monkeypatch
+    ):
+        _init_hook_answers(mocker)
+        # First call (during _ask_hook_types) finds pre-commit; second call
+        # (during _ask_hook_installer, after the config is written) finds none,
+        # e.g. the tool was uninstalled or the PATH changed in between.
+        mocker.patch(
+            "commitizen.project_info.available_hook_installers",
+            side_effect=[["pre-commit"], []],
+        )
+        run = mocker.patch(
+            "commitizen.cmd.run",
+            return_value=cmd.Command("", "", b"", b"", 0),
+        )
+        monkeypatch.chdir(tmp_path)
+
         with pytest.raises(InitFailedError):
             commands.Init(config)()
+
+        # Other subprocess calls (git describe, git config) may still happen,
+        # but no hook installer may have been invoked.
+        assert not any(
+            "--hook-type" in " ".join(call.args[0]) for call in run.call_args_list
+        )
 
 
 class TestAskTagFormat:

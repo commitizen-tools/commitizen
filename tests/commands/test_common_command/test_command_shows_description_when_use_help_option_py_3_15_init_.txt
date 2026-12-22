@@ -1,0 +1,6 @@
+usage: cz init [-h]
+
+Initialize commitizen configuration
+
+options:
+  -h, --help  show this help message and exit

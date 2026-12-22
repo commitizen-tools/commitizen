@@ -83,6 +83,43 @@ def test_commit_backup_on_failure(
     assert Path(temp_file).exists()
 
 
+@pytest.mark.usefixtures("staging_is_clean", "prompt_mock_feat")
+def test_commit_backup_uses_commit_encoding(config, mocker: MockFixture):
+    """A failed commit writes the backup file with `commit_encoding`."""
+    # Arrange
+    config.settings["commit_encoding"] = "utf-16"
+    mocker.patch(
+        "commitizen.git.commit", return_value=cmd.Command("", "error", b"", b"", 9)
+    )
+    mocker.patch("commitizen.out.error")
+    commit_cmd = commands.Commit(config, {})
+
+    # Act
+    with pytest.raises(CommitError):
+        commit_cmd()
+
+    # Assert
+    assert (
+        commit_cmd.backup_file_path.read_text(encoding="utf-16")
+        == "feat: user created\n\ncloses #21"
+    )
+
+
+@pytest.mark.usefixtures("staging_is_clean")
+def test_commit_retry_reads_backup_with_commit_encoding(config, commit_mock: MockType):
+    """`cz commit --retry` reads the backup file with `commit_encoding`."""
+    # Arrange
+    config.settings["commit_encoding"] = "utf-16"
+    commit_cmd = commands.Commit(config, {"retry": True})
+    commit_cmd.backup_file_path.write_text("feat: add 안녕하세요 ✨", encoding="utf-16")
+
+    # Act
+    commit_cmd()
+
+    # Assert
+    commit_mock.assert_called_with("feat: add 안녕하세요 ✨", args=[])
+
+
 @pytest.mark.usefixtures("staging_is_clean", "commit_mock")
 def test_commit_retry_fails_no_backup(config):
     with pytest.raises(
@@ -166,6 +203,22 @@ def test_commit_command_with_write_message_to_file_option(
     success_mock.assert_called_once()
     assert tmp_file.exists()
     assert "feat: user created" in tmp_file.read_text()
+
+
+@pytest.mark.usefixtures("staging_is_clean", "commit_mock", "prompt_mock_feat")
+def test_commit_command_with_write_message_to_file_uses_commit_encoding(
+    config, tmp_path
+):
+    """`--write-message-to-file` writes the message with `commit_encoding`."""
+    # Arrange
+    config.settings["commit_encoding"] = "utf-16"
+    tmp_file = tmp_path / "message"
+
+    # Act
+    commands.Commit(config, {"write_message_to_file": tmp_file})()
+
+    # Assert
+    assert tmp_file.read_text(encoding="utf-16") == "feat: user created\n\ncloses #21"
 
 
 @pytest.mark.usefixtures("staging_is_clean", "prompt_mock_feat")
@@ -320,6 +373,51 @@ def test_manual_edit(editor, config, mocker: MockFixture, tmp_path):
         assert edited_message == test_message.strip()
 
 
+@pytest.mark.usefixtures("staging_is_clean")
+@pytest.mark.parametrize(
+    ("encoding", "commit_encoding", "file_encoding"),
+    [
+        ("utf-8", None, "utf-8"),
+        ("utf-16", None, "utf-16"),
+        ("utf-8", "utf-16", "utf-16"),
+    ],
+)
+def test_manual_edit_keeps_non_ascii_message(
+    encoding: str,
+    commit_encoding: str | None,
+    file_encoding: str,
+    config,
+    mocker: MockFixture,
+):
+    """The editor file uses `commit_encoding`, or `encoding` if it is not set.
+
+    The locale encoding is not used. On Windows, it is a legacy code page
+    (e.g. cp1252), which cannot encode this message.
+    """
+    # Arrange
+    config.settings["encoding"] = encoding
+    config.settings["commit_encoding"] = commit_encoding
+    message = "feat: add 안녕하세요 greeting ✨"
+    edited_message = "feat: add 안녕하세요 greeting ✨ (edited)"
+    mocker.patch("commitizen.git.get_core_editor", return_value="vim")
+    mocker.patch("shutil.which", return_value="vim")
+
+    def edit_in_editor(argv: list[str]) -> int:
+        message_file = Path(argv[1])
+        assert message_file.read_text(encoding=file_encoding) == message
+        message_file.write_text(edited_message, encoding=file_encoding)
+        return 0
+
+    mocker.patch("subprocess.call", side_effect=edit_in_editor)
+    commit_cmd = commands.Commit(config, {"edit": True})
+
+    # Act
+    result = commit_cmd.manual_edit(message)
+
+    # Assert
+    assert result == edited_message
+
+
 @pytest.mark.usefixtures("staging_is_clean", "prompt_mock_feat")
 @pytest.mark.parametrize(
     "out", ["no changes added to commit", "nothing added to commit"]
@@ -374,3 +472,150 @@ def test_commit_command_with_config_message_length_limit(
     success_mock.reset_mock()
     commands.Commit(config, {"message_length_limit": 0})()
     success_mock.assert_called_once()
+
+
+@pytest.mark.usefixtures("staging_is_clean")
+@pytest.mark.parametrize(
+    ("body", "body_length_limit"),
+    [
+        pytest.param(
+            "This is a very long line that exceeds 72 characters and should be automatically wrapped by the system to fit within the limit",
+            72,
+            id="wrapping",
+        ),
+        pytest.param(
+            "Line1 is shorter than the limit but has newline\nLine2 is shorter than the limit but has newline\nLine3 is shorter than the limit but has newline",
+            100,
+            id="preserves_line_breaks",
+        ),
+        pytest.param(
+            "Line1 is shorter than the limit but has paragraph break\n\nLine2 stays in a separate paragraph",
+            100,
+            id="preserves_blank_lines",
+        ),
+        pytest.param(
+            "This is a very long line that exceeds 72 characters and should NOT be wrapped when body_length_limit is set to 0",
+            0,
+            id="disabled",
+        ),
+        pytest.param(
+            "",
+            72,
+            id="no_body",
+        ),
+    ],
+)
+def test_commit_command_body_length_limit(
+    body,
+    body_length_limit,
+    config,
+    success_mock: MockType,
+    commit_mock,
+    mocker: MockFixture,
+    file_regression,
+):
+    """Parameterized test for body_length_limit feature with file regression."""
+    mocker.patch(
+        "questionary.prompt",
+        return_value={
+            "prefix": "feat",
+            "subject": "add feature",
+            "scope": "",
+            "is_breaking_change": False,
+            "body": body,
+            "footer": "",
+        },
+    )
+
+    commands.Commit(config, {"body_length_limit": body_length_limit})()
+    success_mock.assert_called_once()
+    committed_message = commit_mock.call_args[0][0]
+    file_regression.check(committed_message, extension=".txt")
+
+    lines = committed_message.split("\n")
+    body_lines = lines[2:]  # Skip subject and blank line
+
+    if body_length_limit > 0:
+        for line in body_lines:
+            assert len(line) <= body_length_limit, (
+                f"Line exceeds {body_length_limit} chars: '{line}' ({len(line)} chars)"
+            )
+    elif body_length_limit == 0:
+        assert len(body_lines) == 1, (
+            "Body should not be wrapped when body_length_limit is set to 0"
+        )
+
+
+@pytest.mark.usefixtures("staging_is_clean")
+def test_commit_command_uses_configured_body_length_limit_when_cli_option_is_omitted(
+    config,
+    commit_mock,
+    mocker: MockFixture,
+):
+    config.settings["body_length_limit"] = 20
+    mocker.patch(
+        "questionary.prompt",
+        return_value={
+            "prefix": "feat",
+            "subject": "add feature",
+            "scope": "",
+            "is_breaking_change": False,
+            "body": "This body line should wrap at the configured limit",
+            "footer": "",
+        },
+    )
+
+    commands.Commit(config, {"body_length_limit": None})()
+
+    committed_message = commit_mock.call_args[0][0]
+    assert committed_message.split("\n")[2:] == [
+        "This body line",
+        "should wrap at the",
+        "configured limit",
+    ]
+
+
+@pytest.mark.usefixtures("staging_is_clean")
+def test_commit_command_body_length_limit_preserves_whitespace_only_lines(
+    config,
+    success_mock: MockType,
+    commit_mock,
+    mocker: MockFixture,
+):
+    """A whitespace-only body line must be kept, not just an empty one.
+
+    ``textwrap.wrap`` returns ``[]`` for a whitespace-only string just like it
+    does for an empty one, so ``_wrap_body`` must special-case it the same
+    way to avoid silently dropping the paragraph separator. This is asserted
+    directly (not via ``file_regression``) because the repository's
+    trailing-whitespace pre-commit hook would strip the whitespace-only line
+    from any committed fixture file, invalidating the comparison.
+    """
+    body = (
+        "Line1 is shorter than the limit but has paragraph break"
+        "\n   \n"
+        "Line2 stays in a separate paragraph"
+    )
+
+    mocker.patch(
+        "questionary.prompt",
+        return_value={
+            "prefix": "feat",
+            "subject": "add feature",
+            "scope": "",
+            "is_breaking_change": False,
+            "body": body,
+            "footer": "",
+        },
+    )
+
+    commands.Commit(config, {"body_length_limit": 100})()
+    success_mock.assert_called_once()
+    committed_message = commit_mock.call_args[0][0]
+    body_lines = committed_message.split("\n")[2:]
+
+    assert body_lines == [
+        "Line1 is shorter than the limit but has paragraph break",
+        "   ",
+        "Line2 stays in a separate paragraph",
+    ], "Whitespace-only body line should be preserved, not dropped"

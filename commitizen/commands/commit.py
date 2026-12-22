@@ -5,6 +5,8 @@ import os
 import shutil
 import subprocess
 import tempfile
+import textwrap
+from itertools import chain
 from pathlib import Path
 from typing import TYPE_CHECKING, TypedDict
 
@@ -36,6 +38,7 @@ class CommitArgs(TypedDict, total=False):
     edit: bool
     extra_cli_args: list[str]
     message_length_limit: int
+    body_length_limit: int | None
     no_retry: bool
     signoff: bool
     write_message_to_file: Path | None
@@ -54,6 +57,15 @@ class Commit:
         self.arguments = arguments
         self.backup_file_path = get_backup_file_path()
 
+    def _get_commit_encoding(self) -> str:
+        """Return the encoding of the files that hold the commit message.
+
+        `commit_encoding` falls back to `encoding` when it is not set.
+        """
+        return (
+            self.config.settings["commit_encoding"] or self.config.settings["encoding"]
+        )
+
     def _read_backup_message(self) -> str | None:
         # Check the commit backup file exists
         if not self.backup_file_path.is_file():
@@ -61,7 +73,7 @@ class Commit:
 
         # Read commit message from backup
         return self.backup_file_path.read_text(
-            encoding=self.config.settings["encoding"]
+            encoding=self._get_commit_encoding()
         ).strip()
 
     def _get_message_by_prompt_commit_questions(self) -> str:
@@ -82,6 +94,7 @@ class Commit:
 
         message = self.cz.message(answers)
         self._validate_subject_length(message)
+        message = self._wrap_body(message)
         return message
 
     def _validate_subject_length(self, message: str) -> None:
@@ -100,19 +113,56 @@ class Commit:
                 f"Length of commit message exceeds limit ({len(subject)}/{message_length_limit}), subject: '{subject}'"
             )
 
+    def _wrap_body(self, message: str) -> str:
+        """
+        Wrap the body of the commit message to the --body-length-limit length.
+        """
+
+        body_length_limit = self.arguments.get("body_length_limit")
+        if body_length_limit is None:
+            body_length_limit = self.config.settings["body_length_limit"]
+        # By the contract, body_length_limit is set to 0 for no limit
+        if not body_length_limit or body_length_limit <= 0:
+            return message
+
+        lines = message.split("\n")
+        if len(lines) < 3:
+            return message
+
+        # Preserve intentional blank (or whitespace-only) lines while wrapping
+        # non-empty body lines. textwrap.wrap() returns [] for such lines, so
+        # they must be special-cased to avoid being silently dropped.
+        wrapped_body_lines = chain.from_iterable(
+            textwrap.wrap(line, width=body_length_limit) if line.strip() else [line]
+            for line in lines[2:]
+        )
+        return "\n".join(chain(lines[:2], wrapped_body_lines))
+
     def manual_edit(self, message: str) -> str:
+        """Open the message in the git editor and return the edited message.
+
+        The temporary file uses `commit_encoding` (or `encoding`) instead of the
+        locale encoding. On Windows, the locale encoding is a legacy code page
+        that cannot encode all characters.
+
+        Raises:
+            RuntimeError: If no editor is set or the editor is not found.
+        """
         editor = git.get_core_editor()
         if editor is None:
             raise RuntimeError("No 'editor' value given and no default available.")
         exec_path = shutil.which(editor)
         if exec_path is None:
             raise RuntimeError(f"Editor '{editor}' not found.")
-        with tempfile.NamedTemporaryFile(mode="w", delete=False) as file:
+        encoding = self._get_commit_encoding()
+        with tempfile.NamedTemporaryFile(
+            mode="w", delete=False, encoding=encoding
+        ) as file:
             file.write(message)
         file_path = file.name
         argv = [exec_path, file_path]
         subprocess.call(argv)
-        message = Path(file_path).read_text().strip()
+        message = Path(file_path).read_text(encoding=encoding).strip()
         os.unlink(file.name)
         return message
 
@@ -159,7 +209,7 @@ class Commit:
 
         if write_message_to_file:
             with smart_open(
-                write_message_to_file, "w", encoding=self.config.settings["encoding"]
+                write_message_to_file, "w", encoding=self._get_commit_encoding()
             ) as file:
                 file.write(commit_message)
 
@@ -175,7 +225,7 @@ class Commit:
 
             # Create commit backup
             with smart_open(
-                self.backup_file_path, "w", encoding=self.config.settings["encoding"]
+                self.backup_file_path, "w", encoding=self._get_commit_encoding()
             ) as f:
                 f.write(commit_message)
 

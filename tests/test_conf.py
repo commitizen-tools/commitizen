@@ -108,11 +108,13 @@ _settings: dict[str, Any] = {
     "post_bump_hooks": ["scripts/slack_notification.sh"],
     "prerelease_offset": 0,
     "encoding": "utf-8",
+    "commit_encoding": None,
     "always_signoff": False,
     "template": None,
     "extras": {},
     "breaking_change_exclamation_in_title": False,
     "message_length_limit": 0,
+    "body_length_limit": 0,
 }
 
 _new_settings: dict[str, Any] = {
@@ -148,11 +150,13 @@ _new_settings: dict[str, Any] = {
     "post_bump_hooks": ["scripts/slack_notification.sh"],
     "prerelease_offset": 0,
     "encoding": "utf-8",
+    "commit_encoding": None,
     "always_signoff": False,
     "template": None,
     "extras": {},
     "breaking_change_exclamation_in_title": False,
     "message_length_limit": 0,
+    "body_length_limit": 0,
 }
 
 
