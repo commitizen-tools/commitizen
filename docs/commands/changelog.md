@@ -34,7 +34,8 @@ cz changelog 0.3.0..0.4.0 --dry-run
 
 ## Constraints
 
-Changelog generation is constrained only to **markdown** files.
+Changelog generation supports these formats: `markdown` (default), `asciidoc`, `restructuredtext`, and `textile`.
+Commitizen detects the format from the extension of the changelog file, or from the [`changelog_format`](../config/changelog_format.md) setting.
 
 ## Description
 
@@ -69,17 +70,44 @@ and the following variables are expected:
 
 ## Command line options
 
-### `--extras`
+### `--dry-run`
 
-Provide your own changelog extra variables by using the `extras` settings or the `--extra/-e` parameter.
+Show the generated changelog in the standard output instead of writing the file.
+The command exits with the expected-exit code (`0` by default, see [exit codes](../exit_codes.md)).
+
+```bash
+cz changelog --dry-run
+```
+
+### `--extra` / `-e`
+
+Provide your own changelog extra variables by using the `extras` setting or the `--extra/-e` parameter.
+Repeat the flag for more than one variable.
 
 ```bash
 cz changelog --extra key=value -e short="quoted value"
 ```
 
+This value can be set in the configuration file with the key `extras` under `tool.commitizen`.
+
+```toml title="pyproject.toml"
+[tool.commitizen]
+extras = { key = "value" }
+```
+
+### `--export-template`
+
+Write the changelog template to the given file instead of rendering the changelog.
+Use it to start a custom template from the template in use.
+
+```bash
+cz changelog --export-template="path/to/my_template.j2"
+```
+
 ### `--file-name`
 
-Specify the name of the output file. Note that changelog generation only works with Markdown files.
+Specify the name of the output file.
+Commitizen detects the changelog format from the file extension. See [Changelog Format](../config/changelog_format.md).
 
 ```bash
 cz changelog --file-name="CHANGES.md"
@@ -115,22 +143,6 @@ This flag can be set in the configuration file with the key `changelog_increment
 changelog_incremental = true
 ```
 
-### `--start-rev`
-
-Start from a given git rev to generate the changelog. Commits before that rev will not be considered. This is especially useful for long-running projects adopting conventional commits, where old commit messages might fail to be parsed for changelog generation.
-
-```bash
-cz changelog --start-rev="v0.2.0"
-```
-
-This value can be set in the configuration file with the key `changelog_start_rev` under `tool.commitizen`
-
-```toml
-[tool.commitizen]
-# ...
-changelog_start_rev = "v0.2.0"
-```
-
 ### `--merge-prerelease`
 
 Collects changes from prereleases into the next non-prerelease version. If you have a prerelease version followed by a normal release, the changelog will show the prerelease changes as part of the normal release. If not set, prereleases will be included as separate entries in the changelog.
@@ -147,12 +159,53 @@ This flag can be set in the configuration file with the key `changelog_merge_pre
 changelog_merge_prerelease = true
 ```
 
+### `--start-rev`
+
+Start from a given git rev to generate the changelog. Commits before that rev will not be considered. This is especially useful for long-running projects adopting conventional commits, where old commit messages might fail to be parsed for changelog generation.
+
+```bash
+cz changelog --start-rev="v0.2.0"
+```
+
+This value can be set in the configuration file with the key `changelog_start_rev` under `tool.commitizen`
+
+```toml
+[tool.commitizen]
+# ...
+changelog_start_rev = "v0.2.0"
+```
+
+### `rev_range`
+
+Generate the changelog for the given version or version range. Do not combine it with `--incremental`.
+
+```bash
+cz changelog 0.3.0
+cz changelog 0.3.0..0.4.0
+```
+
+### `--tag-format`
+
+Use the given tag format for this run instead of the `tag_format` setting. Wrap the value in simple quotes.
+See [`tag_format`](../config/bump.md#tag_format) for the syntax.
+
+```bash
+cz changelog --tag-format='v$version'
+```
+
 ### `--template`
 
-Provide your own changelog Jinja template by using the `template` settings or the `--template` parameter.
+Provide your own changelog Jinja template by using the `template` setting or the `--template` parameter.
 
 ```bash
 cz changelog --template="path/to/template.j2"
+```
+
+This value can be set in the configuration file with the key `template` under `tool.commitizen`.
+
+```toml title="pyproject.toml"
+[tool.commitizen]
+template = "path/to/template.j2"
 ```
 
 ### `--unreleased-version`
@@ -178,6 +231,15 @@ Alternatively, you can directly bump the version and create the changelog by run
 
 ```bash
 cz bump --changelog
+```
+
+### `--version-scheme`
+
+Choose the version scheme for this run instead of the `version_scheme` setting.
+See [Version Scheme](../config/version_scheme.md) for the available schemes.
+
+```bash
+cz changelog --version-scheme=semver2
 ```
 
 ## Hooks
