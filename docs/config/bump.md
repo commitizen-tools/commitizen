@@ -64,7 +64,7 @@ Each entry uses the syntax as `tag_format`.
 
 ## `pre_bump_hooks`
 
-A list of optional commands that will run right *after* updating [`version_files`](#version_files) and *before* actual committing and tagging the release.
+A list of optional commands that will run right _after_ updating [`version_files`](#version_files) and _before_ actual committing and tagging the release.
 
 Useful when you need to generate documentation based on the new version. During
 execution of the script, some environment variables are available:
@@ -77,7 +77,7 @@ execution of the script, some environment variables are available:
 | `CZ_PRE_NEW_VERSION`         | New version, after the bump                                |
 | `CZ_PRE_NEW_TAG_VERSION`     | New version tag, after the bump                            |
 | `CZ_PRE_MESSAGE`             | Commit message of the bump                                 |
-| `CZ_PRE_INCREMENT`           | Whether this is a `MAJOR`, `MINOR` or `PATCH` release       |
+| `CZ_PRE_INCREMENT`           | Whether this is a `MAJOR`, `MINOR` or `PATCH` release      |
 | `CZ_PRE_CHANGELOG_FILE_NAME` | Path to the changelog file, if available                   |
 
 ```toml title="pyproject.toml"
@@ -89,7 +89,7 @@ pre_bump_hooks = [
 
 ## `post_bump_hooks`
 
-A list of optional commands that will run right *after* committing and tagging the release.
+A list of optional commands that will run right _after_ committing and tagging the release.
 
 Useful when you need to send notifications about a release, or further automate deploying the
 release. During execution of the script, some environment variables are available:
@@ -124,7 +124,7 @@ prerelease_offset = 1
 ```
 
 !!! note
-    Under some circumstances, a prerelease cannot start with `0`-for example, in embedded projects where individual characters are encoded as bytes. You can specify an offset from which to start counting.
+Under some circumstances, a prerelease cannot start with `0`-for example, in embedded projects where individual characters are encoded as bytes. You can specify an offset from which to start counting.
 
 ## `tag_format`
 
@@ -166,7 +166,7 @@ version_files = [
 ```
 
 !!! note "Example scenario"
-    We have a project with the following configuration file `pyproject.toml`:
+We have a project with the following configuration file `pyproject.toml`:
 
     ```toml title="pyproject.toml"
     [tool.commitizen]
@@ -207,10 +207,10 @@ version_files = [
     ```
 
 !!! note
-    Files can be specified using relative (to the execution) paths, absolute paths, or glob patterns.
+Files can be specified using relative (to the execution) paths, absolute paths, or glob patterns.
 
 !!! note "Historical note"
-    This option was renamed from `files` to `version_files`.
+This option was renamed from `files` to `version_files`.
 
 ## `version_provider`
 
@@ -241,7 +241,7 @@ version_provider = "pep621"
 
 Format used for the version.
 
-For a detail explanation, check [`--version-scheme`](../commands/bump.md#-version-scheme).
+For a detail explanation, check [version scheme](./version_scheme.md).
 
 **Available options**
 
@@ -250,7 +250,6 @@ For a detail explanation, check [`--version-scheme`](../commands/bump.md#-versio
 - `semver`: [Semantic Versioning](https://semver.org/spec/v1.0.0.html): use if you are stuck with semver v1
 
 **Example**
-
 
 ```toml
 [tool.commitizen]
