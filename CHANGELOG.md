@@ -1,3 +1,10 @@
+## v4.21.1 (2026-12-23)
+
+### Fix
+
+- update @Lee-W email
+- drop py310 and use has_path
+
 ## v4.21.0 (2026-12-22)
 
 ### Feat
