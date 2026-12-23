@@ -7,7 +7,7 @@
 It analyzes your commits to determine the appropriate version increment according to semantic versioning principles.
 
 !!! note
-    In the following documentation, the term "configuration file" refers to `pyproject.toml`, `.cz.toml` or other configuration files.
+In the following documentation, the term "configuration file" refers to `pyproject.toml`, `.cz.toml` or other configuration files.
 
     We will use `pyproject.toml` as the configuration file throughout the documentation.
 
@@ -24,11 +24,11 @@ It analyzes your commits to determine the appropriate version increment accordin
 
 The version follows the `MAJOR.MINOR.PATCH` format, with increments determined by your commit types:
 
-| Increment | Description                 | Conventional commit map |
-| --------- | --------------------------- | ----------------------- |
-| `MAJOR`   | Breaking changes introduced | `BREAKING CHANGE`, bang (e.g. `feat!`)|
-| `MINOR`   | New features                | `feat`                  |
-| `PATCH`   | Fixes and improvements      | `fix`, `perf`, `refactor`|
+| Increment | Description                 | Conventional commit map                |
+| --------- | --------------------------- | -------------------------------------- |
+| `MAJOR`   | Breaking changes introduced | `BREAKING CHANGE`, bang (e.g. `feat!`) |
+| `MINOR`   | New features                | `feat`                                 |
+| `PATCH`   | Fixes and improvements      | `fix`, `perf`, `refactor`              |
 
 ## Command line options
 
@@ -81,7 +81,7 @@ by their precedence and showcase how a release might flow through a development 
 Ensures that bumping pre-releases **maintains linearity**.
 
 Bumping a pre-release with lower precedence than the current pre-release phase maintains the current phase of higher precedence.
-For example, if the current version is `1.0.0b1` then bumping with `--prerelease alpha` will continue to bump the *beta* phase.
+For example, if the current version is `1.0.0b1` then bumping with `--prerelease alpha` will continue to bump the _beta_ phase.
 
 #### `--increment-mode=exact`
 
@@ -93,7 +93,7 @@ For example, `--prerelease beta` will always result in a `b` tag, and `--increme
 The following table illustrates the difference in behavior between the two modes:
 
 | Increment | Pre-release | Start Version | `--increment-mode=linear` | `--increment-mode=exact` |
-|-----------|-------------|---------------|---------------------------|--------------------------|
+| --------- | ----------- | ------------- | ------------------------- | ------------------------ |
 | `MAJOR`   |             | `2.0.0b0`     | `2.0.0`                   | `3.0.0`                  |
 | `MINOR`   |             | `2.0.0b0`     | `2.0.0`                   | `2.1.0`                  |
 | `PATCH`   |             | `2.0.0b0`     | `2.0.0`                   | `2.0.1`                  |
@@ -140,8 +140,8 @@ When you run `cz bump --check-consistency`, Commitizen will verify that the curr
 In this example, it will detect that `setup.py` contains `1.0.5` instead of `1.21.0`, causing the bump to fail.
 
 !!! warning "Partial updates on failure"
-    If the consistency check fails, Commitizen may have already updated some files (like `pyproject.toml` and `src/__version__.py`) before detecting the inconsistency.
-    In this case, you'll need to restore the files to their previous state.
+If the consistency check fails, Commitizen may have already updated some files (like `pyproject.toml` and `src/__version__.py`) before detecting the inconsistency.
+In this case, you'll need to restore the files to their previous state.
 
     To resolve this issue:
 
@@ -190,7 +190,7 @@ annotated_tag = true
 ```
 
 !!! note
-    By default, Commitizen uses lightweight tags.
+By default, Commitizen uses lightweight tags.
 
 ### `--annotated-tag-message`
 
@@ -214,7 +214,7 @@ When this flag is used, `--changelog` is implied.
 However, it is recommended to set `--changelog` (or the setting `update_changelog_on_bump`) explicitly when the option `--changelog-to-stdout` is used.
 
 !!! note "Useful scenarios"
-    Pipe the newly created changelog to another tool.
+Pipe the newly created changelog to another tool.
 
     The output can be redirected to an auditing system, or used to create a GitHub Release, etc.
 
@@ -256,15 +256,15 @@ cz bump --major-version-zero
 Then the version of your project will be bumped to `0.2.0` instead of `1.0.0`.
 
 !!! note
-    A project in its initial development should have a major version zero,
-    and even breaking changes should not bump that major version from zero. This command ensures that behavior.
+A project in its initial development should have a major version zero,
+and even breaking changes should not bump that major version from zero. This command ensures that behavior.
 
     We recommend setting `major_version_zero = true` in your configuration file while a project
     is in its initial development. Remove that configuration using a breaking-change commit to bump
     your project's major version to `v1.0.0` once your project has reached maturity.
 
 !!! warning
-    This option is only compatible with projects that have major version number zero, `0.x.x` for example.
+This option is only compatible with projects that have major version number zero, `0.x.x` for example.
 
     It fails when used with projects that have a version number greater than zero like `1.x.x`.
 
@@ -284,7 +284,7 @@ cz bump --gpg-sign
 ```
 
 !!! note
-    By default, Commitizen uses lightweight tags.
+By default, Commitizen uses lightweight tags.
 
 ### `--template`
 
@@ -310,24 +310,21 @@ Specifies additional metadata in the version string.
 cz bump --build-metadata yourmetadata
 ```
 
-!!! note "Example usage"
-    - Git hash in version
-    - Labeling the version with additional metadata.
+!!! note "Example usage" - Git hash in version - Labeling the version with additional metadata.
 
 !!! note
-    Commitizen ignores everything after `+` when it bumps the version.
+Commitizen ignores everything after `+` when it bumps the version.
 
     It is therefore safe to write different build-metadata between versions.
 
-
 !!! warning
-    Normally, you should not use this functionality, but if you decide to do so, keep in mind that:
+Normally, you should not use this functionality, but if you decide to do so, keep in mind that:
 
     - Version `1.2.3+a`, and `1.2.3+b` are the same version! Tools should not use the string after `+` for version calculation. This is probably not a guarantee (example in helm) even tho it is in the spec.
     - It might be problematic having the metadata in place when doing upgrades depending on what tool you use.
 
 !!! warning
-    This parameter is not compatible with `--local-version` as it uses the same part of the version string.
+This parameter is not compatible with `--local-version` as it uses the same part of the version string.
 
 ### `--get-next`
 
@@ -341,7 +338,7 @@ cz bump --get-next
 Useful for determining the next version based on CI for non-production environments/builds.
 
 !!! note "Compare with `--dry-run`"
-    `--dry-run` provides a more detailed output including the changes as they would appear in the changelog file, while `--get-next` only outputs the next version.
+`--dry-run` provides a more detailed output including the changes as they would appear in the changelog file, while `--get-next` only outputs the next version.
 
     The following is the output of `cz bump --dry-run`:
 
@@ -358,7 +355,7 @@ Useful for determining the next version based on CI for non-production environme
     ```
 
 !!! warning
-    The `--get-next` flag will raise a `NoneIncrementExit` if the found commits are not eligible for a version bump.
+The `--get-next` flag will raise a `NoneIncrementExit` if the found commits are not eligible for a version bump.
 
     For information on how to suppress this exit, see [Ignoring Exit Codes](../exit_codes.md#ignoring-exit-codes).
 
@@ -377,7 +374,7 @@ cz bump --allow-no-commit 2.0.0
 ```
 
 !!! note "Default increment"
-    The increment is overridden to `PATCH` if there is no increment detected or specified.
+The increment is overridden to `PATCH` if there is no increment detected or specified.
 
     In other words, `cz bump --allow-no-commit` allows you to bump the version to the next patch version even when there is no eligible commit.
 
@@ -390,7 +387,7 @@ cz bump --allow-no-commit 2.0.0
     ```
 
 !!! note "Behavior with changelog updates"
-    When `update_changelog_on_bump = true` (or `--changelog` is used), `cz bump --allow-no-commit` also generates a changelog entry even if there are no commits in the selected range.
+When `update_changelog_on_bump = true` (or `--changelog` is used), `cz bump --allow-no-commit` also generates a changelog entry even if there are no commits in the selected range.
 
     This makes the new release visible in the changelog while still showing that no commit-based changes were included.
 
@@ -430,7 +427,7 @@ The variables must be preceded by a `$` sign and optionally can be wrapped in `{
 Supported variables:
 
 | Variable                       | Description                                 |
-|--------------------------------|---------------------------------------------|
+| ------------------------------ | ------------------------------------------- |
 | `$version`, `${version}`       | fully generated version                     |
 | `$major`, `${major}`           | MAJOR increment                             |
 | `$minor`, `${minor}`           | MINOR increment                             |
@@ -454,91 +451,9 @@ Format used for the version.
 
 - `pep440`: [PEP 440][pep440]: recommended for Python projects, **default** (for legacy reasons)
 - `semver2`: [Semantic Versioning v2][semver]: recommended for non-Python projects
-- `semver`: [Semantic Versioning v1](https://semver.org/spec/v1.0.0.html): use if you are stuck with semver v1
+- `semver`: [Semantic Versioning v1](https://semver.org/spec/v1.0.0.html): use if you are stuck with `semver` v1
 
-**Examples**
-
-1. Command line:
-```sh
-cz bump --version-scheme semver2
-```
-
-2. Configuration file:
-```toml title="pyproject.toml"
-[tool.commitizen]
-version_scheme = "semver2"
-```
-
-
-!!! note
-    [pep440][pep440] and [semver][semver] are quite similar, although their difference lies in
-    how the prereleases look. For example, `0.3.1a0` in pep440 is equivalent to `0.3.1-a0` in semver.
-
-    The following table illustrates the difference between the two schemes:
-
-    | Version Type | pep440         | semver          |
-    |--------------|----------------|-----------------|
-    | Non-prerelease | `0.1.0`        | `0.1.0`         |
-    | Prerelease     | `0.3.1a0`      | `0.3.1-a0`      |
-    | Devrelease     | `0.1.1.dev1`   | `0.1.1-dev1`    |
-    | Dev and pre    | `1.0.0a3.dev1` | `1.0.0-a3-dev1` |
-
-
-!!! note "Incomplete Version Handling"
-    Commitizen treats a three-part version (major.minor.patch) as complete.
-    If your configured version is incomplete (for example, `1` or `1.2`), Commitizen pads missing parts with zeros when it needs `major/minor/patch` for tag formatting.
-    The tag output depends on your `tag_format`: formats using `${version}` keep `1`/`1.2`, while formats using `${major}.${minor}.${patch}` will render `1.0.0`/`1.2.0`.
-
-    When bumping from an incomplete version, Commitizen looks for the latest existing tag that matches the provided release prefix.
-    For example, if the current version is `1.2` and the latest `1.2.x` tag is `1.2.3`, then a patch bump yields `1.2.4` and a minor bump yields `1.3.0`.
-
-!!! tip
-    To control the behaviour of bumping and version parsing, you may implement your own `version_scheme` by inheriting from `commitizen.version_schemes.BaseVersion` or use an existing plugin package.
-
-
-### PEP440 Version Examples
-
-Commitizen supports the [PEP 440][pep440] version format, which includes several version types. Here are examples of each:
-
-#### Standard Releases
-
-```text
-0.9.0    # Initial development release
-0.9.1    # Patch release
-0.9.2    # Another patch release
-0.9.10   # Tenth patch release
-0.9.11   # Eleventh patch release
-1.0.0    # First stable release
-1.0.1    # Patch release after stable
-1.1.0    # Minor feature release
-2.0.0    # Major version release
-```
-
-#### Pre-releases
-
-```text
-1.0.0a0  # Alpha release 0
-1.0.0a1  # Alpha release 1
-1.0.0b0  # Beta release 0
-1.0.0rc0 # Release candidate 0
-1.0.0rc1 # Release candidate 1
-```
-
-#### Development Releases
-
-```text
-1.0.0.dev0  # Development release 0
-1.0.0.dev1  # Development release 1
-```
-
-#### Combined Pre-release and Development
-
-```text
-1.0.0a1.dev0  # Development release 0 of alpha 1
-1.0.0b2.dev1  # Development release 1 of beta 2
-```
-
-> **Note**: `post` releases (e.g., `1.0.0.post1`) are not currently supported.
+For a detail explanation, check [version scheme](../config/version_scheme.md).
 
 [pep440]: https://www.python.org/dev/peps/pep-0440/
 [semver]: https://semver.org/

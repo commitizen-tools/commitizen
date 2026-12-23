@@ -1,4 +1,4 @@
-# Customizing through a python class
+# Customizing Through a Python Class
 
 The basic steps are:
 
@@ -9,10 +9,10 @@ The basic steps are:
 
 Check an [example][convcomms] on how to configure `BaseCommitizen`.
 
-You can also automate the steps above through [cookiecutter](https://cookiecutter.readthedocs.io/en/1.7.0/).
+You can also automate the steps above through [copier](https://copier.readthedocs.io/).
 
 ```sh
-cookiecutter gh:commitizen-tools/commitizen_cz_template
+uvx copier copy gh:commitizen-tools/commitizen_cz_template <project_name>
 ```
 
 See [commitizen_cz_template](https://github.com/commitizen-tools/commitizen_cz_template) for details.
@@ -96,9 +96,9 @@ doing `pip install .`
 
 You need to define 2 parameters inside your custom `BaseCommitizen`.
 
-| Parameter      | Type   | Default | Description                                                                                           |
-| -------------- | ------ | ------- | ----------------------------------------------------------------------------------------------------- |
-| `bump_pattern` | `str`  | `None`  | Regex to extract information from commit (subject and body)                                           |
+| Parameter      | Type   | Default | Description                                                                                                                                                        |
+| -------------- | ------ | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `bump_pattern` | `str`  | `None`  | Regex to extract information from commit (subject and body)                                                                                                        |
 | `bump_map`     | `dict` | `None`  | Dictionary mapping the extracted information to a `SemVer` increment type (`MAJOR`, `MINOR`, `PATCH`). Use `None` when a matched rule should not bump the version. |
 
 Let's see an example.
@@ -123,11 +123,11 @@ cz -n cz_strange bump
 Custom rules can select which commits are relevant before Commitizen calculates a
 version increment or generates a changelog.
 
-| Method                              | Used by                                               | Default behavior             |
-| ----------------------------------- | ----------------------------------------------------- | ---------------------------- |
-| `filter_commits`                    | Shared by the operation-specific methods              | Return all commits unchanged |
-| `filter_commits_before_bump`        | `cz bump` and `cz version --next USE_GIT_COMMITS`     | Call `filter_commits`        |
-| `filter_commits_before_changelog`   | `cz changelog`, including changelogs created by bump  | Call `filter_commits`        |
+| Method                            | Used by                                              | Default behavior             |
+| --------------------------------- | ---------------------------------------------------- | ---------------------------- |
+| `filter_commits`                  | Shared by the operation-specific methods             | Return all commits unchanged |
+| `filter_commits_before_bump`      | `cz bump` and `cz version --next USE_GIT_COMMITS`    | Call `filter_commits`        |
+| `filter_commits_before_changelog` | `cz changelog`, including changelogs created by bump | Call `filter_commits`        |
 
 Override `filter_commits` when bump and changelog generation should use the same
 selection. Override an operation-specific method when their selections should
@@ -281,14 +281,14 @@ class CustomValidationCz(BaseCommitizen):
 The changelog generator should just work in a very basic manner without touching anything.
 You can customize it of course, and the following variables are the ones you need to add to your custom `BaseCommitizen`.
 
-| Parameter                        | Type                                                                     | Required | Description                                                                                                                                                                                                         |
-| -------------------------------- | ------------------------------------------------------------------------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `commit_parser`                  | `str`                                                                    | NO       | Regex which should provide the variables explained in the [changelog description][changelog-des]                                                                                                                    |
-| `changelog_pattern`              | `str`                                                                    | NO       | Regex to validate the commits, this is useful to skip commits that don't meet your ruling standards like a Merge. Usually the same as bump_pattern                                                                  |
-| `change_type_map`                | `dict`                                                                   | NO       | Convert the title of the change type that will appear in the changelog, if a value is not found, the original will be provided                                                                                      |
-| `changelog_message_builder_hook` | `method: (dict, git.GitCommit) -> dict | list | None`                  | NO       | Customize with extra information your message output, like adding links, this function is executed per parsed commit. Each GitCommit contains the following attrs: `rev`, `title`, `body`, `author`, `author_email`. Returning a falsy value ignore the commit. |
-| `changelog_hook`                 | `method: (full_changelog: str, partial_changelog: Optional[str]) -> str` | NO       | Receives the whole and partial (if used incremental) changelog. Useful to send slack messages or notify a compliance department. Must return the full_changelog                                                     |
-| `changelog_release_hook` | `method: (release: dict, tag: git.GitTag) -> dict` | NO | Receives each generated changelog release and its associated tag. Useful to enrich releases before they are rendered. Must return the update release
+| Parameter                        | Type                                                                     | Required | Description                                                                                                                                                     |
+| -------------------------------- | ------------------------------------------------------------------------ | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `commit_parser`                  | `str`                                                                    | NO       | Regex which should provide the variables explained in the [changelog description][changelog-des]                                                                |
+| `changelog_pattern`              | `str`                                                                    | NO       | Regex to validate the commits, this is useful to skip commits that don't meet your ruling standards like a Merge. Usually the same as bump_pattern              |
+| `change_type_map`                | `dict`                                                                   | NO       | Convert the title of the change type that will appear in the changelog, if a value is not found, the original will be provided                                  |
+| `changelog_message_builder_hook` | `method: (dict, git.GitCommit) -> dict                                   | list     | None`                                                                                                                                                           | NO  | Customize with extra information your message output, like adding links, this function is executed per parsed commit. Each GitCommit contains the following attrs: `rev`, `title`, `body`, `author`, `author_email`. Returning a falsy value ignore the commit. |
+| `changelog_hook`                 | `method: (full_changelog: str, partial_changelog: Optional[str]) -> str` | NO       | Receives the whole and partial (if used incremental) changelog. Useful to send slack messages or notify a compliance department. Must return the full_changelog |
+| `changelog_release_hook`         | `method: (release: dict, tag: git.GitTag) -> dict`                       | NO       | Receives each generated changelog release and its associated tag. Useful to enrich releases before they are rendered. Must return the update release            |
 
 ```python title="cz_strange.py"
 from commitizen.cz.base import BaseCommitizen
