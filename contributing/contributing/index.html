@@ -1995,7 +1995,7 @@
   <a href="#issue-life-cycle" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Issue life cycle
+        Issue Life Cycle
       
     </span>
   </a>
@@ -2006,7 +2006,18 @@
   <a href="#pull-request-life-cycle" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Pull request life cycle
+        Pull Request Life Cycle
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#python-eol-versions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Python EOL Versions
       
     </span>
   </a>
@@ -2202,7 +2213,7 @@
   <a href="#issue-life-cycle" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Issue life cycle
+        Issue Life Cycle
       
     </span>
   </a>
@@ -2213,7 +2224,18 @@
   <a href="#pull-request-life-cycle" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Pull request life cycle
+        Pull Request Life Cycle
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#python-eol-versions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Python EOL Versions
       
     </span>
   </a>
@@ -2249,12 +2271,10 @@
 <h2 id="prerequisites-setup">Prerequisites &amp; Setup<a class="headerlink" href="#prerequisites-setup" title="Permanent link">&para;</a></h2>
 <h3 id="required-tools">Required Tools<a class="headerlink" href="#required-tools" title="Permanent link">&para;</a></h3>
 <ol>
-<li><strong>Python Environment</strong><ul>
-<li>Python <code>&gt;=3.10</code></li>
+<li><strong>Python Environment</strong></li>
+<li>Python <code>&gt;=3.11</code></li>
 <li><a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> <code>&gt;=0.9.0</code></li>
-</ul>
-</li>
-<li><strong>Version Control &amp; Security</strong><ul>
+<li><strong>Version Control &amp; Security</strong></li>
 <li>Git</li>
 <li>Commitizen</li>
 <li><a href="https://gnupg.org">GPG</a> for commit signing<ul>
@@ -2264,97 +2284,85 @@
 <li>For Linux users: Use your distribution's package manager (e.g., <code>apt install gnupg</code> for Ubuntu)</li>
 </ul>
 </li>
-</ul>
-</li>
 </ol>
 <h3 id="getting-started">Getting Started<a class="headerlink" href="#getting-started" title="Permanent link">&para;</a></h3>
 <ol>
 <li>Fork <a href="https://github.com/commitizen-tools/commitizen">Commitizen</a></li>
 <li>Clone your fork:
-    <div class="highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/YOUR_USERNAME/commitizen.git
+   <div class="highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/YOUR_USERNAME/commitizen.git
 <span class="nb">cd</span><span class="w"> </span>commitizen
 </code></pre></div></li>
 <li>Add the upstream repository:
-    <div class="highlight"><pre><span></span><code>git<span class="w"> </span>remote<span class="w"> </span>add<span class="w"> </span>upstream<span class="w"> </span>https://github.com/commitizen-tools/commitizen.git
+   <div class="highlight"><pre><span></span><code>git<span class="w"> </span>remote<span class="w"> </span>add<span class="w"> </span>upstream<span class="w"> </span>https://github.com/commitizen-tools/commitizen.git
 </code></pre></div></li>
 <li>Set up the development environment:
-    <div class="highlight"><pre><span></span><code>uv<span class="w"> </span>sync<span class="w"> </span>--dev<span class="w"> </span>--frozen
+   <div class="highlight"><pre><span></span><code>uv<span class="w"> </span>sync<span class="w"> </span>--dev<span class="w"> </span>--frozen
 </code></pre></div></li>
 <li>Set up pre-commit hooks:
-    <div class="highlight"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>poe<span class="w"> </span>setup-pre-commit
+   <div class="highlight"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>poe<span class="w"> </span>setup-pre-commit
 </code></pre></div></li>
 </ol>
 <h2 id="development-workflow">Development Workflow<a class="headerlink" href="#development-workflow" title="Permanent link">&para;</a></h2>
 <ol>
 <li><strong>Create a New Branch</strong>
-    <div class="highlight"><pre><span></span><code>git<span class="w"> </span>switch<span class="w"> </span>-c<span class="w"> </span>feature/your-feature-name
+   <div class="highlight"><pre><span></span><code>git<span class="w"> </span>switch<span class="w"> </span>-c<span class="w"> </span>feature/your-feature-name
 <span class="c1"># or</span>
 git<span class="w"> </span>switch<span class="w"> </span>-c<span class="w"> </span>fix/your-bug-fix
 </code></pre></div></li>
-<li><strong>Make Your Changes</strong><ul>
+<li><strong>Make Your Changes</strong></li>
 <li>Write your code</li>
 <li>Add tests for new functionalities or fixes</li>
 <li>Update documentation if needed</li>
 <li>Follow the existing code style</li>
-</ul>
-</li>
-<li><strong>Testing</strong><ul>
+<li><strong>Testing</strong></li>
 <li>Run the full test suite: <code>uv run poe all</code></li>
 <li>Ensure test coverage doesn't drop (we use <a href="https://app.codecov.io/gh/commitizen-tools/commitizen">CodeCov</a>)</li>
 <li>For documentation changes, run <code>uv run poe doc</code> to check for warnings/errors</li>
 <li>If you need to change some file regression snapshots, run: <code>uv run poe test:regen</code></li>
-</ul>
-</li>
-<li><strong>Committing Changes</strong><ul>
+<li><strong>Committing Changes</strong></li>
 <li>Use Commitizen to make commits (we follow <a href="https://www.conventionalcommits.org/">conventional commits</a>)</li>
 <li>Example: <code>cz commit</code></li>
-</ul>
-</li>
-<li><strong>Documentation</strong><ul>
+<li><strong>Documentation</strong></li>
 <li>Update <code>docs/README.md</code> if needed</li>
 <li>For CLI help screenshots: <code>uv run poe doc:screenshots</code></li>
 <li>Prefer <a href="https://github.com/google/styleguide/blob/gh-pages/pyguide.md#38-comments-and-docstrings">Google style documentation</a>, which works well with editors like VSCode and PyCharm</li>
 <li><strong>DO NOT</strong> update <code>CHANGELOG.md</code> (automatically generated)</li>
 <li><strong>DO NOT</strong> update version numbers (automatically handled)</li>
-</ul>
-</li>
-<li><strong>Pull Request</strong><ul>
+<li><strong>Pull Request</strong></li>
 <li>Push your changes: <code>git push origin your-branch-name</code></li>
 <li>Create a pull request on GitHub</li>
 <li>Ensure CI checks pass</li>
 <li>Wait for review and address any feedback</li>
-</ul>
-</li>
 </ol>
 <h2 id="use-of-github-labels">Use of GitHub Labels<a class="headerlink" href="#use-of-github-labels" title="Permanent link">&para;</a></h2>
 <ul>
-<li>good-first-issue <em>(issue only)</em></li>
-<li>help-wanted</li>
-<li>issue-status: needs-triage <em>(issue only)</em> <strong>(default label for issues)</strong></li>
-<li>issue-status: wont-fix</li>
-<li>issue-status: wont-implement</li>
-<li>issue-status: duplicate</li>
-<li>issue-status: invalid</li>
-<li>issue-status: wait-for-response</li>
-<li>issue-status: wait-for-implementation</li>
-<li>issue-status: pr-created</li>
-<li>pr-status: wait-for-review <strong>(default label for PRs)</strong></li>
-<li>pr-status: reviewing</li>
-<li>pr-status: wait-for-modification</li>
-<li>pr-status: wait-for-response</li>
-<li>pr-status: ready-to-merge</li>
-<li>needs: test-case <em>(PR only)</em></li>
-<li>needs: documentation <em>(PR only)</em></li>
-<li>type: feature</li>
-<li>type: bug</li>
-<li>type: documentation</li>
-<li>type: refactor</li>
-<li>type: question <em>(issue only)</em></li>
-<li>os: Windows</li>
-<li>os: Linux</li>
-<li>os: macOS</li>
+<li><code>good-first-issue</code> <em>(issue only)</em></li>
+<li><code>help-wanted</code></li>
+<li><code>issue-status</code>: needs-triage <em>(issue only)</em> <strong>(default label for issues)</strong></li>
+<li><code>issue-status: wont-fix</code></li>
+<li><code>issue-status: wont-implement</code></li>
+<li><code>issue-status: duplicate</code></li>
+<li><code>issue-status: invalid</code></li>
+<li><code>issue-status: wait-for-response</code></li>
+<li><code>issue-status: wait-for-implementation</code></li>
+<li><code>issue-status: pr-created</code></li>
+<li><code>pr-status: wait-for-review</code> <strong>(default label for PRs)</strong></li>
+<li><code>pr-status: reviewing</code></li>
+<li><code>pr-status: wait-for-modification</code></li>
+<li><code>pr-status: wait-for-response</code></li>
+<li><code>pr-status: ready-to-merge</code></li>
+<li><code>needs: test-case</code> <em>(PR only)</em></li>
+<li><code>needs: documentation</code> <em>(PR only)</em></li>
+<li><code>type: feature</code></li>
+<li><code>type: bug</code></li>
+<li><code>type: documentation</code></li>
+<li><code>type: refactor</code></li>
+<li><code>type: question</code> <em>(issue only)</em></li>
+<li><code>os: Windows</code></li>
+<li><code>os: Linux</code></li>
+<li><code>os: macOS</code></li>
 </ul>
-<h2 id="issue-life-cycle">Issue life cycle<a class="headerlink" href="#issue-life-cycle" title="Permanent link">&para;</a></h2>
+<h2 id="issue-life-cycle">Issue Life Cycle<a class="headerlink" href="#issue-life-cycle" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>graph TD
     input[/issue created/] --&gt;
     needs-triage
@@ -2368,7 +2376,7 @@ git<span class="w"> </span>switch<span class="w"> </span>-c<span class="w"> </sp
     wait-for-implementation --PR-created--&gt; pr-created --PR-merged--&gt; output[/close/]
 
     close --&gt; output[/close/]</code></pre>
-<h2 id="pull-request-life-cycle">Pull request life cycle<a class="headerlink" href="#pull-request-life-cycle" title="Permanent link">&para;</a></h2>
+<h2 id="pull-request-life-cycle">Pull Request Life Cycle<a class="headerlink" href="#pull-request-life-cycle" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>flowchart TD
     input[/pull request created/] --&gt;
     wait-for-review
@@ -2393,6 +2401,11 @@ git<span class="w"> </span>switch<span class="w"> </span>-c<span class="w"> </sp
     wait-for-modification
     --modification-received--&gt;
     review</code></pre>
+<h2 id="python-eol-versions">Python EOL Versions<a class="headerlink" href="#python-eol-versions" title="Permanent link">&para;</a></h2>
+<p>Python versions that reached end-of-life <strong>MUST NOT</strong> be marked as a BREAKING CHANGE,
+in order to avoid unnecessary version churn.</p>
+<p>Users with an older Python version will receive an older <code>commitizen</code> version through
+their package manager (<code>pip</code>, <code>uv</code>, etc.).</p>
 
 
 
@@ -2413,7 +2426,7 @@ git<span class="w"> </span>switch<span class="w"> </span>-c<span class="w"> </sp
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="January 5, 2026 04:03:18 UTC">January 5, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 22, 2026 09:00:18 UTC">December 22, 2026</span>
   </span>
 
     

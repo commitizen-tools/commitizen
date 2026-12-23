@@ -43,7 +43,7 @@ This standardization makes your commit history more readable and meaningful, whi
 
 Before installing Commitizen, ensure you have:
 
-- [Python](https://www.python.org/downloads/) `3.10+`
+- [Python](https://www.python.org/downloads/) `3.11+`
 - [Git](https://git-scm.com/downloads) `1.8.5.2+`
 
 ### Installation
@@ -186,22 +186,22 @@ Commitizen can automatically validate your commit messages using pre-commit hook
 
 1. Add to your `.pre-commit-config.yaml`:
 
-   ```
-   ---
-   repos:
-     - repo: https://github.com/commitizen-tools/commitizen
-       rev: master  # Replace with latest tag
-       hooks:
-         - id: commitizen
-         - id: commitizen-branch
-           stages: [pre-push]
-   ```
+```
+---
+repos:
+  - repo: https://github.com/commitizen-tools/commitizen
+    rev: master # Replace with latest tag
+    hooks:
+      - id: commitizen
+      - id: commitizen-branch
+        stages: [pre-push]
+```
 
 1. Install the hooks:
 
-   ```
-   prek install --hook-type commit-msg --hook-type pre-push
-   ```
+```
+prek install --hook-type commit-msg --hook-type pre-push
+```
 
 | Hook              | Recommended Stage |
 | ----------------- | ----------------- |

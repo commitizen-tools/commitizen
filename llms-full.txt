@@ -52,7 +52,7 @@ This standardization makes your commit history more readable and meaningful, whi
 
 Before installing Commitizen, ensure you have:
 
-- [Python](https://www.python.org/downloads/) `3.10+`
+- [Python](https://www.python.org/downloads/) `3.11+`
 - [Git](https://git-scm.com/downloads) `1.8.5.2+`
 
 ### Installation
@@ -195,22 +195,22 @@ Commitizen can automatically validate your commit messages using pre-commit hook
 
 1. Add to your `.pre-commit-config.yaml`:
 
-   ```
-   ---
-   repos:
-     - repo: https://github.com/commitizen-tools/commitizen
-       rev: master  # Replace with latest tag
-       hooks:
-         - id: commitizen
-         - id: commitizen-branch
-           stages: [pre-push]
-   ```
+```
+---
+repos:
+  - repo: https://github.com/commitizen-tools/commitizen
+    rev: master # Replace with latest tag
+    hooks:
+      - id: commitizen
+      - id: commitizen-branch
+        stages: [pre-push]
+```
 
 1. Install the hooks:
 
-   ```
-   prek install --hook-type commit-msg --hook-type pre-push
-   ```
+```
+prek install --hook-type commit-msg --hook-type pre-push
+```
 
 | Hook              | Recommended Stage |
 | ----------------- | ----------------- |
@@ -840,6 +840,8 @@ Check whether the versions defined in [version_files](https://commitizen-tools.g
 ```
 cz bump --check-consistency
 ```
+
+Set `check_consistency = true` under `[tool.commitizen]` to enable this check for every bump. Use `cz bump --dry-run --check-consistency` to check the version files without writing files or creating a commit or tag.
 
 For example, if we have the following configuration file `pyproject.toml`:
 
@@ -2892,17 +2894,29 @@ commitizen:
 
 ### Detailed `questions` content
 
-| Parameter           | Type   | Default | Description                                                                                                                                                                                                        |
-| ------------------- | ------ | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `type`              | `str`  | `None`  | The type of questions. Valid types: `list`, `select`, `input`, etc. The `select` type provides an interactive searchable list interface. [See More](https://github.com/tmbo/questionary#different-question-types)  |
-| `name`              | `str`  | `None`  | The key for the value answered by user. It's used in `message_template`                                                                                                                                            |
-| `message`           | `str`  | `None`  | Detail description for the question.                                                                                                                                                                               |
-| `choices`           | `list` | `None`  | (OPTIONAL) The choices when `type = list` or `type = select`. Either use a list of values or a list of dictionaries with `name` and `value` keys. Keyboard shortcuts can be defined via `key`. See examples above. |
-| `default`           | `Any`  | `None`  | (OPTIONAL) The default value for this question.                                                                                                                                                                    |
-| `filter`            | `str`  | `None`  | (OPTIONAL) Validator for user's answer. **(Work in Progress)**                                                                                                                                                     |
-| `multiline`         | `bool` | `False` | (OPTIONAL) Enable multiline support when `type = input`.                                                                                                                                                           |
-| `use_search_filter` | `bool` | `False` | (OPTIONAL) Enable search/filter functionality for list/select type questions. This allows users to type and filter through the choices.                                                                            |
-| `use_jk_keys`       | `bool` | `True`  | (OPTIONAL) Enable/disable j/k keys for navigation in list/select type questions. Set to false if you prefer arrow keys only.                                                                                       |
+| Parameter           | Type   | Default | Description                                                                                                                                                                                                                                                                               |
+| ------------------- | ------ | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `type`              | `str`  | `None`  | The type of question, passed to `questionary.prompt`. Commitizen uses `list`, `input`, and `confirm`; `list` and `input` are aliases for Questionary's `select` and `text`. Other Questionary prompt types are also supported. See [Supported question types](#supported-question-types). |
+| `name`              | `str`  | `None`  | The key for the value answered by user. It's used in `message_template`                                                                                                                                                                                                                   |
+| `message`           | `str`  | `None`  | Detail description for the question.                                                                                                                                                                                                                                                      |
+| `choices`           | `list` | `None`  | (OPTIONAL) The choices when `type = list` or `type = select`. Either use a list of values or a list of dictionaries with `name` and `value` keys. Keyboard shortcuts can be defined via `key`. See examples above.                                                                        |
+| `default`           | `Any`  | `None`  | (OPTIONAL) The default value for this question.                                                                                                                                                                                                                                           |
+| `filter`            | `str`  | `None`  | (OPTIONAL) Validator for user's answer. **(Work in Progress)**                                                                                                                                                                                                                            |
+| `multiline`         | `bool` | `False` | (OPTIONAL) Enable multiline support when `type = input`.                                                                                                                                                                                                                                  |
+| `use_search_filter` | `bool` | `False` | (OPTIONAL) Enable search/filter functionality for list/select type questions. This allows users to type and filter through the choices.                                                                                                                                                   |
+| `use_jk_keys`       | `bool` | `True`  | (OPTIONAL) Enable/disable j/k keys for navigation in list/select type questions. Set to false if you prefer arrow keys only.                                                                                                                                                              |
+
+### Supported question types
+
+Commitizen forwards each entry in `questions` to [`questionary.prompt`](https://github.com/tmbo/questionary), so any prompt type supported by Questionary can be used. Commitizen's built-in rules and examples use these names:
+
+| Name      | Questionary equivalent | Notes                                                                                                    |
+| --------- | ---------------------- | -------------------------------------------------------------------------------------------------------- |
+| `list`    | `select`               | Backwards-compatible alias. Supports `choices`, `use_shortcuts`, `use_search_filter`, and `use_jk_keys`. |
+| `input`   | `text`                 | Backwards-compatible alias. Supports `multiline`.                                                        |
+| `confirm` | `confirm`              | Boolean yes/no prompt.                                                                                   |
+
+Other Questionary prompt types include `checkbox`, `password`, `path`, `rawselect`, `autocomplete`, and `press_any_key_to_continue`. `rawlist` is an alias for `rawselect`, and `print` is a special type that displays a message instead of prompting. See [Questionary's prompt types](https://github.com/tmbo/questionary#different-question-types) for their options.
 
 ### Shortcut keys
 
@@ -3980,7 +3994,7 @@ test:
 
 auto-bump:
   stage: auto-bump
-  image: python:3.10
+  image: python:3.14
   before_script:
     - "which ssh-agent || ( apt-get update -qy && apt-get install openssh-client -qqy )"
     - eval `ssh-agent -s`
@@ -4780,7 +4794,7 @@ uv run poe format
 uv run poe lint
 
 # Check mypy against a specific Python version
-uv run mypy --python-version 3.10
+uv run mypy --python-version 3.11
 
 # Run tests in parallel (may take a while)
 uv run pytest -n auto
@@ -4810,16 +4824,16 @@ If you're a first-time contributor, please check out issues labeled [good first 
 ### Required Tools
 
 1. **Python Environment**
-   - Python `>=3.10`
-   - [uv](https://docs.astral.sh/uv/getting-started/installation/) `>=0.9.0`
+1. Python `>=3.11`
+1. [uv](https://docs.astral.sh/uv/getting-started/installation/) `>=0.9.0`
 1. **Version Control & Security**
-   - Git
-   - Commitizen
-   - [GPG](https://gnupg.org) for commit signing
-     - [Installation page](https://gnupg.org/documentation/manuals/gnupg/Installation.html#Installation)
-     - For Mac users: `brew install gnupg`
-     - For Windows users: Download from [Gpg4win](https://www.gpg4win.org/)
-     - For Linux users: Use your distribution's package manager (e.g., `apt install gnupg` for Ubuntu)
+1. Git
+1. Commitizen
+1. [GPG](https://gnupg.org) for commit signing
+   - [Installation page](https://gnupg.org/documentation/manuals/gnupg/Installation.html#Installation)
+   - For Mac users: `brew install gnupg`
+   - For Windows users: Download from [Gpg4win](https://www.gpg4win.org/)
+   - For Linux users: Use your distribution's package manager (e.g., `apt install gnupg` for Ubuntu)
 
 ### Getting Started
 
@@ -4862,67 +4876,81 @@ If you're a first-time contributor, please check out issues labeled [good first 
 
 1. **Make Your Changes**
 
-   - Write your code
-   - Add tests for new functionalities or fixes
-   - Update documentation if needed
-   - Follow the existing code style
+1. Write your code
+
+1. Add tests for new functionalities or fixes
+
+1. Update documentation if needed
+
+1. Follow the existing code style
 
 1. **Testing**
 
-   - Run the full test suite: `uv run poe all`
-   - Ensure test coverage doesn't drop (we use [CodeCov](https://app.codecov.io/gh/commitizen-tools/commitizen))
-   - For documentation changes, run `uv run poe doc` to check for warnings/errors
-   - If you need to change some file regression snapshots, run: `uv run poe test:regen`
+1. Run the full test suite: `uv run poe all`
+
+1. Ensure test coverage doesn't drop (we use [CodeCov](https://app.codecov.io/gh/commitizen-tools/commitizen))
+
+1. For documentation changes, run `uv run poe doc` to check for warnings/errors
+
+1. If you need to change some file regression snapshots, run: `uv run poe test:regen`
 
 1. **Committing Changes**
 
-   - Use Commitizen to make commits (we follow [conventional commits](https://www.conventionalcommits.org/))
-   - Example: `cz commit`
+1. Use Commitizen to make commits (we follow [conventional commits](https://www.conventionalcommits.org/))
+
+1. Example: `cz commit`
 
 1. **Documentation**
 
-   - Update `docs/README.md` if needed
-   - For CLI help screenshots: `uv run poe doc:screenshots`
-   - Prefer [Google style documentation](https://github.com/google/styleguide/blob/gh-pages/pyguide.md#38-comments-and-docstrings), which works well with editors like VSCode and PyCharm
-   - **DO NOT** update `CHANGELOG.md` (automatically generated)
-   - **DO NOT** update version numbers (automatically handled)
+1. Update `docs/README.md` if needed
+
+1. For CLI help screenshots: `uv run poe doc:screenshots`
+
+1. Prefer [Google style documentation](https://github.com/google/styleguide/blob/gh-pages/pyguide.md#38-comments-and-docstrings), which works well with editors like VSCode and PyCharm
+
+1. **DO NOT** update `CHANGELOG.md` (automatically generated)
+
+1. **DO NOT** update version numbers (automatically handled)
 
 1. **Pull Request**
 
-   - Push your changes: `git push origin your-branch-name`
-   - Create a pull request on GitHub
-   - Ensure CI checks pass
-   - Wait for review and address any feedback
+1. Push your changes: `git push origin your-branch-name`
+
+1. Create a pull request on GitHub
+
+1. Ensure CI checks pass
+
+1. Wait for review and address any feedback
 
 ## Use of GitHub Labels
 
-- good-first-issue *(issue only)*
-- help-wanted
-- issue-status: needs-triage *(issue only)* **(default label for issues)**
-- issue-status: wont-fix
-- issue-status: wont-implement
-- issue-status: duplicate
-- issue-status: invalid
-- issue-status: wait-for-response
-- issue-status: wait-for-implementation
-- issue-status: pr-created
-- pr-status: wait-for-review **(default label for PRs)**
-- pr-status: reviewing
-- pr-status: wait-for-modification
-- pr-status: wait-for-response
-- pr-status: ready-to-merge
-- needs: test-case *(PR only)*
-- needs: documentation *(PR only)*
-- type: feature
-- type: bug
-- type: documentation
-- type: refactor
-- type: question *(issue only)*
-- os: Windows
-- os: Linux
-- os: macOS
+- `good-first-issue` *(issue only)*
+- `help-wanted`
+- `issue-status`: needs-triage *(issue only)* **(default label for issues)**
+- `issue-status: wont-fix`
+- `issue-status: wont-implement`
+- `issue-status: duplicate`
+- `issue-status: invalid`
+- `issue-status: wait-for-response`
+- `issue-status: wait-for-implementation`
+- `issue-status: pr-created`
+- `pr-status: wait-for-review` **(default label for PRs)**
+- `pr-status: reviewing`
+- `pr-status: wait-for-modification`
+- `pr-status: wait-for-response`
+- `pr-status: ready-to-merge`
+- `needs: test-case` *(PR only)*
+- `needs: documentation` *(PR only)*
+- `type: feature`
+- `type: bug`
+- `type: documentation`
+- `type: refactor`
+- `type: question` *(issue only)*
+- `os: Windows`
+- `os: Linux`
+- `os: macOS`
 
-## Issue life cycle
+## Issue Life Cycle
 
 ```
 graph TD
@@ -4940,7 +4968,7 @@ graph TD
     close --> output[/close/]
 ```
 
-## Pull request life cycle
+## Pull Request Life Cycle
 
 ```
 flowchart TD
@@ -4968,6 +4996,12 @@ flowchart TD
     --modification-received-->
     review
 ```
+
+## Python EOL Versions
+
+Python versions that reached end-of-life **MUST NOT** be marked as a BREAKING CHANGE, in order to avoid unnecessary version churn.
+
+Users with an older Python version will receive an older `commitizen` version through their package manager (`pip`, `uv`, etc.).
 
 # Pull Request Guidelines
 

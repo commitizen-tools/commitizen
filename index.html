@@ -2865,69 +2865,69 @@
 <h3 id="requirements">Requirements<a class="headerlink" href="#requirements" title="Permanent link">&para;</a></h3>
 <p>Before installing Commitizen, ensure you have:</p>
 <ul>
-<li><a href="https://www.python.org/downloads/">Python</a> <code>3.10+</code></li>
+<li><a href="https://www.python.org/downloads/">Python</a> <code>3.11+</code></li>
 <li><a href="https://git-scm.com/downloads">Git</a> <code>1.8.5.2+</code></li>
 </ul>
 <h3 id="installation">Installation<a class="headerlink" href="#installation" title="Permanent link">&para;</a></h3>
 <h4 id="global-installation-recommended">Global Installation (Recommended)<a class="headerlink" href="#global-installation-recommended" title="Permanent link">&para;</a></h4>
 <p>The recommended way to install Commitizen is using <a href="https://pipx.pypa.io/"><code>pipx</code></a> or <a href="https://docs.astral.sh/uv/"><code>uv</code></a>, which ensures a clean, isolated installation:</p>
-<p><strong>Using pipx:</strong>
+<p><strong>Using pipx:</strong></p>
 <div class="highlight"><pre><span></span><code><span class="c1"># Install Commitizen</span>
 pipx<span class="w"> </span>install<span class="w"> </span>commitizen
 
 <span class="c1"># Keep it updated</span>
 pipx<span class="w"> </span>upgrade<span class="w"> </span>commitizen
-</code></pre></div></p>
-<p><strong>Using uv:</strong>
+</code></pre></div>
+<p><strong>Using uv:</strong></p>
 <div class="highlight"><pre><span></span><code><span class="c1"># Install commitizen</span>
 uv<span class="w"> </span>tool<span class="w"> </span>install<span class="w"> </span>commitizen
 
 <span class="c1"># Keep it updated</span>
 uv<span class="w"> </span>tool<span class="w"> </span>upgrade<span class="w"> </span>commitizen
-</code></pre></div></p>
-<p><strong>(For macOS users) Using Homebrew:</strong>
+</code></pre></div>
+<p><strong>(For macOS users) Using Homebrew:</strong></p>
 <div class="highlight"><pre><span></span><code>brew<span class="w"> </span>install<span class="w"> </span>commitizen
-</code></pre></div></p>
+</code></pre></div>
 <h4 id="project-specific-installation">Project-Specific Installation<a class="headerlink" href="#project-specific-installation" title="Permanent link">&para;</a></h4>
 <p>You can add Commitizen to your Python project using any of these package managers:</p>
-<p><strong>Using pip:</strong>
+<p><strong>Using pip:</strong></p>
 <div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>-U<span class="w"> </span>commitizen
-</code></pre></div></p>
-<p><strong>Using conda:</strong>
+</code></pre></div>
+<p><strong>Using conda:</strong></p>
 <div class="highlight"><pre><span></span><code>conda<span class="w"> </span>install<span class="w"> </span>-c<span class="w"> </span>conda-forge<span class="w"> </span>commitizen
-</code></pre></div></p>
-<p><strong>Using Poetry:</strong>
+</code></pre></div>
+<p><strong>Using Poetry:</strong></p>
 <div class="highlight"><pre><span></span><code><span class="c1"># For Poetry &gt;= 1.2.0</span>
 poetry<span class="w"> </span>add<span class="w"> </span>commitizen<span class="w"> </span>--group<span class="w"> </span>dev
 
 <span class="c1"># For Poetry &lt; 1.2.0</span>
 poetry<span class="w"> </span>add<span class="w"> </span>commitizen<span class="w"> </span>--dev
-</code></pre></div></p>
-<p><strong>Using uv:</strong>
+</code></pre></div>
+<p><strong>Using uv:</strong></p>
 <div class="highlight"><pre><span></span><code>uv<span class="w"> </span>add<span class="w"> </span>--dev<span class="w"> </span>commitizen
-</code></pre></div></p>
-<p><strong>Using pdm:</strong>
+</code></pre></div>
+<p><strong>Using pdm:</strong></p>
 <div class="highlight"><pre><span></span><code>pdm<span class="w"> </span>add<span class="w"> </span>-d<span class="w"> </span>commitizen
-</code></pre></div></p>
+</code></pre></div>
 <h3 id="basic-commands">Basic Commands<a class="headerlink" href="#basic-commands" title="Permanent link">&para;</a></h3>
 <h4 id="initialize-commitizen">Initialize Commitizen<a class="headerlink" href="#initialize-commitizen" title="Permanent link">&para;</a></h4>
 <p>To get started, run the <code>cz init</code> command. This will guide you through the process of creating a configuration file with your preferred settings.</p>
 <h4 id="create-commits">Create Commits<a class="headerlink" href="#create-commits" title="Permanent link">&para;</a></h4>
-<p>Create standardized commits using:
+<p>Create standardized commits using:</p>
 <div class="highlight"><pre><span></span><code>cz<span class="w"> </span>commit
 <span class="c1"># or use the shortcut</span>
 cz<span class="w"> </span>c
-</code></pre></div></p>
-<p>To sign off your commits:
+</code></pre></div>
+<p>To sign off your commits:</p>
 <div class="highlight"><pre><span></span><code>cz<span class="w"> </span>commit<span class="w"> </span>--<span class="w"> </span>--signoff
 <span class="c1"># or use the shortcut</span>
 cz<span class="w"> </span>commit<span class="w"> </span>--<span class="w"> </span>-s
-</code></pre></div></p>
+</code></pre></div>
 <p>For more commit options, run <code>cz commit --help</code>.</p>
 <h4 id="version-management">Version Management<a class="headerlink" href="#version-management" title="Permanent link">&para;</a></h4>
-<p>The most common command you'll use is:
+<p>The most common command you'll use is:</p>
 <div class="highlight"><pre><span></span><code>cz<span class="w"> </span>bump
-</code></pre></div></p>
+</code></pre></div>
 <p>This command:</p>
 <ul>
 <li>Bumps your project's version</li>
@@ -2954,24 +2954,22 @@ cz<span class="w"> </span>changelog<span class="w"> </span>--dry-run<span class=
 <h4 id="prek-and-pre-commit-integration">Prek and Pre-commit Integration<a class="headerlink" href="#prek-and-pre-commit-integration" title="Permanent link">&para;</a></h4>
 <p>Commitizen can automatically validate your commit messages using pre-commit hooks.</p>
 <ol>
-<li>
-<p>Add to your <code>.pre-commit-config.yaml</code>:
+<li>Add to your <code>.pre-commit-config.yaml</code>:</li>
+</ol>
 <div class="highlight"><pre><span></span><code><span class="nn">---</span>
 <span class="nt">repos</span><span class="p">:</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">repo</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://github.com/commitizen-tools/commitizen</span>
-<span class="w">    </span><span class="nt">rev</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">master</span><span class="w">  </span><span class="c1"># Replace with latest tag</span>
+<span class="w">    </span><span class="nt">rev</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">master</span><span class="w"> </span><span class="c1"># Replace with latest tag</span>
 <span class="w">    </span><span class="nt">hooks</span><span class="p">:</span>
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">commitizen</span>
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">commitizen-branch</span>
 <span class="w">        </span><span class="nt">stages</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">pre-push</span><span class="p p-Indicator">]</span>
-</code></pre></div></p>
-</li>
-<li>
-<p>Install the hooks:
-<div class="highlight"><pre><span></span><code>prek<span class="w"> </span>install<span class="w"> </span>--hook-type<span class="w"> </span>commit-msg<span class="w"> </span>--hook-type<span class="w"> </span>pre-push
-</code></pre></div></p>
-</li>
+</code></pre></div>
+<ol>
+<li>Install the hooks:</li>
 </ol>
+<div class="highlight"><pre><span></span><code>prek<span class="w"> </span>install<span class="w"> </span>--hook-type<span class="w"> </span>commit-msg<span class="w"> </span>--hook-type<span class="w"> </span>pre-push
+</code></pre></div>
 <table>
 <thead>
 <tr>
@@ -2991,9 +2989,9 @@ cz<span class="w"> </span>changelog<span class="w"> </span>--dry-run<span class=
 </tbody>
 </table>
 <blockquote>
-<p><strong>Note</strong>: Replace <code>master</code> with the <a href="https://github.com/commitizen-tools/commitizen/tags">latest tag</a> to avoid warnings. You can automatically update this with:
+<p><strong>Note</strong>: Replace <code>master</code> with the <a href="https://github.com/commitizen-tools/commitizen/tags">latest tag</a> to avoid warnings. You can automatically update this with:</p>
 <div class="highlight"><pre><span></span><code>prek<span class="w"> </span>autoupdate
-</code></pre></div></p>
+</code></pre></div>
 </blockquote>
 <p>For more details about commit validation, see the <a href="https://commitizen-tools.github.io/commitizen/commands/check/">check command documentation</a>.</p>
 <h2 id="help-reference">Help &amp; Reference<a class="headerlink" href="#help-reference" title="Permanent link">&para;</a></h2>
@@ -3116,7 +3114,7 @@ register-python-argcomplete<span class="w"> </span>cz<span class="w"> </span>&gt
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="August 20, 2026 15:16:56 UTC">August 20, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 22, 2026 09:00:18 UTC">December 22, 2026</span>
   </span>
 
     

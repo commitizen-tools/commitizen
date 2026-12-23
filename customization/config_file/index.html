@@ -1011,6 +1011,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#supported-question-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Supported question types
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#shortcut-keys" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2134,6 +2145,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#supported-question-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Supported question types
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#shortcut-keys" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2437,7 +2459,7 @@ This change is still under discussion; you can continue using <code>cz_customize
 <td><code>type</code></td>
 <td><code>str</code></td>
 <td><code>None</code></td>
-<td>The type of questions. Valid types: <code>list</code>, <code>select</code>, <code>input</code>, etc. The <code>select</code> type provides an interactive searchable list interface. <a href="https://github.com/tmbo/questionary#different-question-types">See More</a></td>
+<td>The type of question, passed to <code>questionary.prompt</code>. Commitizen uses <code>list</code>, <code>input</code>, and <code>confirm</code>; <code>list</code> and <code>input</code> are aliases for Questionary's <code>select</code> and <code>text</code>. Other Questionary prompt types are also supported. See <a href="#supported-question-types">Supported question types</a>.</td>
 </tr>
 <tr>
 <td><code>name</code></td>
@@ -2489,6 +2511,35 @@ This change is still under discussion; you can continue using <code>cz_customize
 </tr>
 </tbody>
 </table>
+<h3 id="supported-question-types">Supported question types<a class="headerlink" href="#supported-question-types" title="Permanent link">&para;</a></h3>
+<p>Commitizen forwards each entry in <code>questions</code> to <a href="https://github.com/tmbo/questionary"><code>questionary.prompt</code></a>, so any prompt type supported by Questionary can be used. Commitizen's built-in rules and examples use these names:</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Questionary equivalent</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>list</code></td>
+<td><code>select</code></td>
+<td>Backwards-compatible alias. Supports <code>choices</code>, <code>use_shortcuts</code>, <code>use_search_filter</code>, and <code>use_jk_keys</code>.</td>
+</tr>
+<tr>
+<td><code>input</code></td>
+<td><code>text</code></td>
+<td>Backwards-compatible alias. Supports <code>multiline</code>.</td>
+</tr>
+<tr>
+<td><code>confirm</code></td>
+<td><code>confirm</code></td>
+<td>Boolean yes/no prompt.</td>
+</tr>
+</tbody>
+</table>
+<p>Other Questionary prompt types include <code>checkbox</code>, <code>password</code>, <code>path</code>, <code>rawselect</code>, <code>autocomplete</code>, and <code>press_any_key_to_continue</code>. <code>rawlist</code> is an alias for <code>rawselect</code>, and <code>print</code> is a special type that displays a message instead of prompting. See <a href="https://github.com/tmbo/questionary#different-question-types">Questionary's prompt types</a> for their options.</p>
 <h3 id="shortcut-keys">Shortcut keys<a class="headerlink" href="#shortcut-keys" title="Permanent link">&para;</a></h3>
 <p>For a basic overview of <code>use_shortcuts</code> and how the default menu looks, see the <a href="../../config/option/#use_shortcuts"><code>use_shortcuts</code> option</a>.</p>
 <h4 id="use_shortcuts-with-cz_customize"><code>use_shortcuts</code> with <code>cz_customize</code><a class="headerlink" href="#use_shortcuts-with-cz_customize" title="Permanent link">&para;</a></h4>
@@ -2563,7 +2614,7 @@ This change is still under discussion; you can continue using <code>cz_customize
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="October 3, 2026 09:14:45 UTC">October 3, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 20, 2026 09:37:06 UTC">December 20, 2026</span>
   </span>
 
     

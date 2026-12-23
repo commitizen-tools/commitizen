@@ -15,16 +15,16 @@ If you're a first-time contributor, please check out issues labeled [good first 
 ### Required Tools
 
 1. **Python Environment**
-   - Python `>=3.10`
-   - [uv](https://docs.astral.sh/uv/getting-started/installation/) `>=0.9.0`
+1. Python `>=3.11`
+1. [uv](https://docs.astral.sh/uv/getting-started/installation/) `>=0.9.0`
 1. **Version Control & Security**
-   - Git
-   - Commitizen
-   - [GPG](https://gnupg.org) for commit signing
-     - [Installation page](https://gnupg.org/documentation/manuals/gnupg/Installation.html#Installation)
-     - For Mac users: `brew install gnupg`
-     - For Windows users: Download from [Gpg4win](https://www.gpg4win.org/)
-     - For Linux users: Use your distribution's package manager (e.g., `apt install gnupg` for Ubuntu)
+1. Git
+1. Commitizen
+1. [GPG](https://gnupg.org) for commit signing
+   - [Installation page](https://gnupg.org/documentation/manuals/gnupg/Installation.html#Installation)
+   - For Mac users: `brew install gnupg`
+   - For Windows users: Download from [Gpg4win](https://www.gpg4win.org/)
+   - For Linux users: Use your distribution's package manager (e.g., `apt install gnupg` for Ubuntu)
 
 ### Getting Started
 
@@ -67,67 +67,81 @@ If you're a first-time contributor, please check out issues labeled [good first 
 
 1. **Make Your Changes**
 
-   - Write your code
-   - Add tests for new functionalities or fixes
-   - Update documentation if needed
-   - Follow the existing code style
+1. Write your code
+
+1. Add tests for new functionalities or fixes
+
+1. Update documentation if needed
+
+1. Follow the existing code style
 
 1. **Testing**
 
-   - Run the full test suite: `uv run poe all`
-   - Ensure test coverage doesn't drop (we use [CodeCov](https://app.codecov.io/gh/commitizen-tools/commitizen))
-   - For documentation changes, run `uv run poe doc` to check for warnings/errors
-   - If you need to change some file regression snapshots, run: `uv run poe test:regen`
+1. Run the full test suite: `uv run poe all`
+
+1. Ensure test coverage doesn't drop (we use [CodeCov](https://app.codecov.io/gh/commitizen-tools/commitizen))
+
+1. For documentation changes, run `uv run poe doc` to check for warnings/errors
+
+1. If you need to change some file regression snapshots, run: `uv run poe test:regen`
 
 1. **Committing Changes**
 
-   - Use Commitizen to make commits (we follow [conventional commits](https://www.conventionalcommits.org/))
-   - Example: `cz commit`
+1. Use Commitizen to make commits (we follow [conventional commits](https://www.conventionalcommits.org/))
+
+1. Example: `cz commit`
 
 1. **Documentation**
 
-   - Update `docs/README.md` if needed
-   - For CLI help screenshots: `uv run poe doc:screenshots`
-   - Prefer [Google style documentation](https://github.com/google/styleguide/blob/gh-pages/pyguide.md#38-comments-and-docstrings), which works well with editors like VSCode and PyCharm
-   - **DO NOT** update `CHANGELOG.md` (automatically generated)
-   - **DO NOT** update version numbers (automatically handled)
+1. Update `docs/README.md` if needed
+
+1. For CLI help screenshots: `uv run poe doc:screenshots`
+
+1. Prefer [Google style documentation](https://github.com/google/styleguide/blob/gh-pages/pyguide.md#38-comments-and-docstrings), which works well with editors like VSCode and PyCharm
+
+1. **DO NOT** update `CHANGELOG.md` (automatically generated)
+
+1. **DO NOT** update version numbers (automatically handled)
 
 1. **Pull Request**
 
-   - Push your changes: `git push origin your-branch-name`
-   - Create a pull request on GitHub
-   - Ensure CI checks pass
-   - Wait for review and address any feedback
+1. Push your changes: `git push origin your-branch-name`
+
+1. Create a pull request on GitHub
+
+1. Ensure CI checks pass
+
+1. Wait for review and address any feedback
 
 ## Use of GitHub Labels
 
-- good-first-issue *(issue only)*
-- help-wanted
-- issue-status: needs-triage *(issue only)* **(default label for issues)**
-- issue-status: wont-fix
-- issue-status: wont-implement
-- issue-status: duplicate
-- issue-status: invalid
-- issue-status: wait-for-response
-- issue-status: wait-for-implementation
-- issue-status: pr-created
-- pr-status: wait-for-review **(default label for PRs)**
-- pr-status: reviewing
-- pr-status: wait-for-modification
-- pr-status: wait-for-response
-- pr-status: ready-to-merge
-- needs: test-case *(PR only)*
-- needs: documentation *(PR only)*
-- type: feature
-- type: bug
-- type: documentation
-- type: refactor
-- type: question *(issue only)*
-- os: Windows
-- os: Linux
-- os: macOS
+- `good-first-issue` *(issue only)*
+- `help-wanted`
+- `issue-status`: needs-triage *(issue only)* **(default label for issues)**
+- `issue-status: wont-fix`
+- `issue-status: wont-implement`
+- `issue-status: duplicate`
+- `issue-status: invalid`
+- `issue-status: wait-for-response`
+- `issue-status: wait-for-implementation`
+- `issue-status: pr-created`
+- `pr-status: wait-for-review` **(default label for PRs)**
+- `pr-status: reviewing`
+- `pr-status: wait-for-modification`
+- `pr-status: wait-for-response`
+- `pr-status: ready-to-merge`
+- `needs: test-case` *(PR only)*
+- `needs: documentation` *(PR only)*
+- `type: feature`
+- `type: bug`
+- `type: documentation`
+- `type: refactor`
+- `type: question` *(issue only)*
+- `os: Windows`
+- `os: Linux`
+- `os: macOS`
 
-## Issue life cycle
+## Issue Life Cycle
 
 ```
 graph TD
@@ -145,7 +159,7 @@ graph TD
     close --> output[/close/]
 ```
 
-## Pull request life cycle
+## Pull Request Life Cycle
 
 ```
 flowchart TD
@@ -173,3 +187,9 @@ flowchart TD
     --modification-received-->
     review
 ```
+
+## Python EOL Versions
+
+Python versions that reached end-of-life **MUST NOT** be marked as a BREAKING CHANGE, in order to avoid unnecessary version churn.
+
+Users with an older Python version will receive an older `commitizen` version through their package manager (`pip`, `uv`, etc.).
