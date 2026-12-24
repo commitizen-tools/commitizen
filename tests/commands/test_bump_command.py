@@ -70,6 +70,50 @@ def test_bump_minor_increment(commit_msg: str, util: UtilFixture):
     )
 
 
+@pytest.mark.parametrize(
+    ("plugin_name", "config_message", "cli_message", "expected"),
+    [
+        ("cz_conventional_commits", None, None, "bump: version 0.1.0 → 0.2.0"),
+        ("cz_release", None, None, "release: 0.1.0 to 0.2.0"),
+        ("cz_release", "config: $new_version", None, "config: 0.2.0"),
+        ("cz_release", None, "cli: $new_version", "cli: 0.2.0"),
+        ("cz_release", "config: $new_version", "cli: $new_version", "cli: 0.2.0"),
+    ],
+)
+def test_bump_message_precedence(
+    plugin_name: str,
+    config_message: str | None,
+    cli_message: str | None,
+    expected: str,
+    pyproject: Path,
+    util: UtilFixture,
+    mocker: MockFixture,
+) -> None:
+    """A plugin can supply its own release commit template without a config override."""
+
+    # Arrange
+    class ReleaseCommitizen(ConventionalCommitsCz):
+        """Example custom convention: release: 0.1.0 to 0.2.0."""
+
+        default_bump_message = "release: $current_version to $new_version"
+
+    mocker.patch.dict("commitizen.cz.registry", {"cz_release": ReleaseCommitizen})
+    with pyproject.open("a", encoding="utf-8") as f:
+        f.write(f'\nname = "{plugin_name}"\n')
+        if config_message is not None:
+            f.write(f'\nbump_message = "{config_message}"\n')
+    util.create_file_and_commit("feat: add a feature")
+    args = ["--bump-message", cli_message] if cli_message is not None else []
+
+    # Act
+    util.run_cli("bump", "--yes", "--changelog", *args)
+
+    # Assert
+    assert git.tag_exist("0.2.0")
+    assert cmd.run(["git", "log", "-1", "--format=%s"]).out.strip() == expected
+    assert "add a feature" in Path("CHANGELOG.md").read_text(encoding="utf-8")
+
+
 @pytest.mark.usefixtures("tmp_commitizen_project")
 def test_bump_filters_commits_before_finding_increment(
     util: UtilFixture, mocker: MockFixture
