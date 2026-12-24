@@ -118,6 +118,24 @@ That's it, your Commitizen now supports custom rules, and you can run.
 cz -n cz_strange bump
 ```
 
+### Customize the release commit message
+
+A plugin can define `default_bump_message` to generate a release commit message that follows its commit convention:
+
+```python title="cz_release.py"
+from commitizen.cz.conventional_commits import ConventionalCommitsCz
+
+
+class ReleaseCommitizen(ConventionalCommitsCz):
+    """Use a release-specific default commit message."""
+
+    default_bump_message = "release: $current_version to $new_version"
+```
+
+The template supports the same variables as [`bump_message`](../config/bump.md#bump_message).
+Projects can still choose a template with the `bump_message` configuration option, and
+`--bump-message` overrides both. If a plugin does not define a default, Commitizen uses its built-in template.
+
 ### Filter commits before bump and changelog generation
 
 Custom rules can select which commits are relevant before Commitizen calculates a
