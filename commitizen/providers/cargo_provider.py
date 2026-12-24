@@ -61,40 +61,47 @@ class CargoProvider(TomlProvider):
                     cargo_lock_content["package"][i]["version"] = version  # type: ignore[index]
                     break
         except NonExistentKey:
-            workspace = cargo_toml_content.get("workspace", {})
-            if TYPE_CHECKING:
-                assert isinstance(workspace, dict)
-            workspace_members = workspace.get("members", [])
-            excluded_workspace_members = workspace.get("exclude", [])
-            members_inheriting: list[str] = []
+            pass  # virtual manifest, there is no root package
 
-            for member in workspace_members:
-                for path in glob.glob(member, recursive=True):
-                    if any(
-                        fnmatch.fnmatch(path, pattern)
-                        for pattern in excluded_workspace_members
-                    ):
-                        continue
+        # A root package can have a workspace too, so always look for the members
+        workspace = cargo_toml_content.get("workspace", {})
+        if TYPE_CHECKING:
+            assert isinstance(workspace, dict)
+        workspace_members = workspace.get("members", [])
+        excluded_workspace_members = workspace.get("exclude", [])
+        members_inheriting: list[str] = []
 
-                    cargo_file = Path(path) / "Cargo.toml"
-                    package_content = parse(
-                        cargo_file.read_text(encoding=self._get_encoding())
-                    ).get("package", {})
+        for member in workspace_members:
+            for path in glob.glob(member, recursive=True):
+                if any(
+                    fnmatch.fnmatch(path, pattern)
+                    for pattern in excluded_workspace_members
+                ):
+                    continue
+
+                # Cargo ignores plain files that a glob matches
+                if Path(path).is_file():
+                    continue
+
+                cargo_file = Path(path) / "Cargo.toml"
+                package_content = parse(
+                    cargo_file.read_text(encoding=self._get_encoding())
+                ).get("package", {})
+                if TYPE_CHECKING:
+                    assert isinstance(package_content, dict)
+                version_field = package_content.get("version")
+                if (
+                    isinstance(version_field, dict)
+                    and version_field.get("workspace") is True
+                ):
+                    package_name = package_content["name"]
                     if TYPE_CHECKING:
-                        assert isinstance(package_content, dict)
-                    version_field = package_content.get("version")
-                    if (
-                        isinstance(version_field, dict)
-                        and version_field.get("workspace") is True
-                    ):
-                        package_name = package_content["name"]
-                        if TYPE_CHECKING:
-                            assert isinstance(package_name, str)
-                        members_inheriting.append(package_name)
+                        assert isinstance(package_name, str)
+                    members_inheriting.append(package_name)
 
-            for i, package in enumerate(packages):
-                if package["name"] in members_inheriting:
-                    cargo_lock_content["package"][i]["version"] = version  # type: ignore[index]
+        for i, package in enumerate(packages):
+            if package["name"] in members_inheriting:
+                cargo_lock_content["package"][i]["version"] = version  # type: ignore[index]
 
         self._write_text(self.lock_file, dumps(cargo_lock_content))
 
