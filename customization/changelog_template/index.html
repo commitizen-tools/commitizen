@@ -13,7 +13,7 @@
         <link rel="canonical" href="https://commitizen-tools.github.io/commitizen/customization/changelog_template/">
       
       
-        <link rel="prev" href="../python_class/">
+        <link rel="prev" href="../changelog_format/">
       
       
         <link rel="next" href="../../tutorials/writing_commits/">
@@ -844,6 +844,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../config/changelog_format/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog Format
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../config/version_provider/" class="md-nav__link">
         
   
@@ -852,6 +880,34 @@
     
   
     Version Provider
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../config/version_scheme/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Version Scheme
   
 
     
@@ -981,6 +1037,90 @@
                 
   
   
+  
+  
+    <li class="md-nav__item">
+      <a href="../version_provider/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Custom Version Provider
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../version_scheme/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Custom Version Scheme
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../changelog_format/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Custom Changelog Format
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
     
   
   
@@ -1047,7 +1187,7 @@
   <a href="#providing-a-template-with-your-customization-class" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Providing a template with your customization class
+        Providing a Template with Your Customization Class
       
     </span>
   </a>
@@ -1058,7 +1198,7 @@
   <a href="#providing-a-template-from-the-current-working-directory" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Providing a template from the current working directory
+        Providing a Template from the Current Working Directory
       
     </span>
   </a>
@@ -1069,7 +1209,7 @@
   <a href="#template-variables" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Template variables
+        Template Variables
       
     </span>
   </a>
@@ -2091,7 +2231,7 @@
   <a href="#providing-a-template-with-your-customization-class" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Providing a template with your customization class
+        Providing a Template with Your Customization Class
       
     </span>
   </a>
@@ -2102,7 +2242,7 @@
   <a href="#providing-a-template-from-the-current-working-directory" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Providing a template from the current working directory
+        Providing a Template from the Current Working Directory
       
     </span>
   </a>
@@ -2113,7 +2253,7 @@
   <a href="#template-variables" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Template variables
+        Template Variables
       
     </span>
   </a>
@@ -2137,17 +2277,17 @@
 
 
 
-<h1 id="customizing-the-changelog-template">Customizing the changelog template<a class="headerlink" href="#customizing-the-changelog-template" title="Permanent link">&para;</a></h1>
+<h1 id="customizing-the-changelog-template">Customizing the Changelog Template<a class="headerlink" href="#customizing-the-changelog-template" title="Permanent link">&para;</a></h1>
 <p>Commitizen gives you the possibility to provide your own changelog template, by:</p>
 <ul>
-<li>providing one with your customization class</li>
-<li>providing one from the current working directory and setting it:</li>
+<li>Providing one with your customization class</li>
+<li>Providing one from the current working directory and setting it:</li>
 <li>Through the configuration file</li>
-<li>as <code>--template</code> parameter to both <code>bump</code> and <code>changelog</code> commands</li>
-<li>either by providing a template with the same name as the default template</li>
+<li>As <code>--template</code> parameter to both <code>bump</code> and <code>changelog</code> commands</li>
+<li>Either by providing a template with the same name as the default template</li>
 </ul>
 <p>By default, the template used is the <code>CHANGELOG.md.j2</code> file from the Commitizen repository.</p>
-<h2 id="providing-a-template-with-your-customization-class">Providing a template with your customization class<a class="headerlink" href="#providing-a-template-with-your-customization-class" title="Permanent link">&para;</a></h2>
+<h2 id="providing-a-template-with-your-customization-class">Providing a Template with Your Customization Class<a class="headerlink" href="#providing-a-template-with-your-customization-class" title="Permanent link">&para;</a></h2>
 <p>There are 3 parameters available to change the template rendering from your custom <code>BaseCommitizen</code>.</p>
 <table>
 <thead>
@@ -2195,18 +2335,18 @@
 <li>search for it in the <code>templates</code> directory for <code>my_plugin</code> package</li>
 <li>add the <code>key=value</code> variable in the template</li>
 </ul>
-<h2 id="providing-a-template-from-the-current-working-directory">Providing a template from the current working directory<a class="headerlink" href="#providing-a-template-from-the-current-working-directory" title="Permanent link">&para;</a></h2>
+<h2 id="providing-a-template-from-the-current-working-directory">Providing a Template from the Current Working Directory<a class="headerlink" href="#providing-a-template-from-the-current-working-directory" title="Permanent link">&para;</a></h2>
 <p>Users can provide their own template from their current working directory (your project root) by:</p>
 <ul>
-<li>providing a template with the same name (<code>CHANGELOG.md.j2</code> unless overridden by your custom class)</li>
-<li>setting your template path as <code>template</code> configuration</li>
-<li>giving your template path as <code>--template</code> parameter to <code>bump</code> and <code>changelog</code> commands</li>
+<li>Providing a template with the same name (<code>CHANGELOG.md.j2</code> unless overridden by your custom class)</li>
+<li>Setting your template path as <code>template</code> configuration</li>
+<li>Giving your template path as <code>--template</code> parameter to <code>bump</code> and <code>changelog</code> commands</li>
 </ul>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>The path is relative to the current working directory, aka your project root most of the time.</p>
 </div>
-<h2 id="template-variables">Template variables<a class="headerlink" href="#template-variables" title="Permanent link">&para;</a></h2>
+<p>The path is relative to the current working directory, aka your project root most of the time.</p>
+<h2 id="template-variables">Template Variables<a class="headerlink" href="#template-variables" title="Permanent link">&para;</a></h2>
 <p>The default template use a single <code>tree</code> variable which is a list of entries (a release) with the following format:</p>
 <table>
 <thead>
@@ -2246,8 +2386,8 @@
 <tbody>
 <tr>
 <td>scope</td>
-<td><code>str | None</code></td>
-<td>An optional scope</td>
+<td><code>str</code></td>
+<td><code>None</code></td>
 </tr>
 <tr>
 <td>message</td>
@@ -2278,15 +2418,15 @@
 </table>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>The field values depend on the customization class and/or the settings you provide</p>
 </div>
+<p>The field values depend on the customization class and/or the settings you provide</p>
 <p>The <code>parents</code> field can be used to identify merge commits and generate a changelog based on those. Another use case
 is listing commits that belong to the same pull request.</p>
 <p>When using another template (either provided by a plugin or by yourself), you can also pass extra template variables
 by:</p>
 <ul>
-<li>defining them in your configuration with the <code>extras</code> settings</li>
-<li>providing them on the command line with the <code>--extra/-e</code> parameter to <code>bump</code> and <code>changelog</code> commands</li>
+<li>Defining them in your configuration with the <code>extras</code> settings</li>
+<li>Providing them on the command line with the <code>--extra/-e</code> parameter to <code>bump</code> and <code>changelog</code> commands</li>
 </ul>
 
 
@@ -2308,7 +2448,7 @@ by:</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 19, 2025 09:12:08 UTC">November 19, 2025</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 23, 2026 12:38:47 UTC">December 23, 2026</span>
   </span>
 
     

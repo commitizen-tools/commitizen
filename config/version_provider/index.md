@@ -208,149 +208,22 @@ version_provider = "composer"
 | `npm`        | `package.json` (+ lock files)            | No        | Node.js/npm projects           |
 | `composer`   | `composer.json`                          | No        | PHP/Composer projects          |
 
-## Creating Custom Version Providers
-
-If none of the built-in providers meet your needs, you can create a custom version provider by extending the `VersionProvider` base class and registering it as a plugin.
-
-### Step 1: Create Your Provider Class
-
-Create a Python file (e.g., `my_provider.py`) that extends `VersionProvider`:
-
-my_provider.py
-
-```
-from pathlib import Path
-from commitizen.providers import VersionProvider
-
-
-class MyProvider(VersionProvider):
-    """
-    Custom version provider that reads/writes from a VERSION file.
-    """
-
-    def get_version(self) -> str:
-        """Read version from VERSION file."""
-        version_file = Path("VERSION")
-        if not version_file.is_file():
-            return "0.0.0"
-        return version_file.read_text().strip()
-
-    def set_version(self, version: str) -> None:
-        """Write version to VERSION file."""
-        version_file = Path("VERSION")
-        version_file.write_text(f"{version}\n")
-```
-
-### Step 2: Register as an Entry Point
-
-Register your provider using the `commitizen.provider` entry point. You can do this in your `setup.py`, `setup.cfg`, or `pyproject.toml`:
-
-**Using `pyproject.toml` (recommended):**
-
-pyproject.toml
-
-```
-[project]
-name = "my-commitizen-provider"
-version = "0.1.0"
-dependencies = ["commitizen"]
-
-[project.entry-points."commitizen.provider"]
-my-provider = "my_provider:MyProvider"
-```
-
-**Using `setup.py` (for legacy setup):**
-
-setup.py
-
-```
-from setuptools import setup
-
-setup(
-    name="my-commitizen-provider",
-    version="0.1.0",
-    py_modules=["my_provider"],
-    install_requires=["commitizen"],
-    entry_points={
-        "commitizen.provider": [
-            "my-provider = my_provider:MyProvider",
-        ]
-    },
-)
-```
-
-### Step 3: Install and Use
-
-1. Install your provider package:
-
-   - Once your custom Commitizen provider is packaged and published (for example, to PyPI), install it like any standard Python package:
-
-     ```
-     pip install my-commitizen-provider
-     ```
-
-   - If you want to use the provider directly from the current project source (during development), install it in editable mode ([See pip documentation](https://pip.pypa.io/en/stable/cli/pip_install/#cmdoption-e)):
-
-     ```
-     pip install -e .
-     ```
-
-1. Configure Commitizen to use your provider:
-
-```
-[tool.commitizen]
-version_provider = "my-provider"
-```
-
-### Provider Implementation Guidelines
-
-When creating a custom provider, keep these guidelines in mind:
-
-- **`get_version()`** should return a string representing the current version. If no version is found, you can return `"0.0.0"` or raise an appropriate exception.
-- **`set_version(version: str)`** should write the version to your chosen storage location. The version string will be properly formatted according to your `version_scheme` setting.
-- The provider has access to `self.config`, which is a `BaseConfig` instance containing all Commitizen settings.
-- For file-based providers, consider using the `FileProvider` or `JsonProvider`/`TomlProvider` base classes from `commitizen.providers.base_provider` to simplify implementation.
-
-### Example: JSON-based Provider
-
-Here's a more complete example using the `JsonProvider` base class:
-
-json_version_provider.py
-
-```
-from commitizen.providers.base_provider import JsonProvider
-
-
-class JsonVersionProvider(JsonProvider):
-    """
-    Version provider that uses a custom version.json file.
-    """
-
-    filename = "version.json"
-
-    def get(self, document):
-        """Extract version from JSON document."""
-        return document["version"]
-
-    def set(self, document, version):
-        """Set version in JSON document."""
-        document["version"] = version
-```
-
-This example leverages the `JsonProvider` base class, which handles file reading, writing, and JSON parsing automatically.
-
 ## Choosing the Right Provider
 
 Select a version provider based on your project's characteristics:
 
 - **Python projects**
-  - **with `uv`**: Use `uv`
-  - **with `pyproject.toml` that follows PEP 621**: Use `pep621`
-  - **with Poetry**: Use `poetry`
-  - **setuptools-scm**: Use `scm`
+- **with `uv`**: Use `uv`
+- **with `pyproject.toml` that follows PEP 621**: Use `pep621`
+- **with Poetry**: Use `poetry`
+- **setuptools-scm**: Use `scm`
 - **Rust projects**: Use `cargo`
 - **Node.js projects**: Use `npm`
 - **PHP projects**: Use `composer`
 - **Other cases or custom needs**: Use `commitizen` (default) or create a custom provider
 
 Remember that you can always use `version_files` in combination with any provider to update additional files during version bumps, regardless of which provider you choose for reading/writing the primary version.
+
+## Creating Custom Version Providers
+
+Go to [Customization/Version Provider](https://commitizen-tools.github.io/commitizen/customization/version_provider/index.md)

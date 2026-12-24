@@ -1047,6 +1047,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../changelog_format/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog Format
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../version_provider/" class="md-nav__link">
         
   
@@ -1055,6 +1083,34 @@
     
   
     Version Provider
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../version_scheme/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Version Scheme
   
 
     
@@ -1165,6 +1221,90 @@
     
   
     Customized Python Class
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../customization/version_provider/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Custom Version Provider
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../customization/version_scheme/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Custom Version Scheme
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../customization/changelog_format/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Custom Changelog Format
   
 
     
@@ -2546,8 +2686,8 @@ release. During execution of the script, some environment variables are availabl
 </code></pre></div>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>Under some circumstances, a prerelease cannot start with <code>0</code>-for example, in embedded projects where individual characters are encoded as bytes. You can specify an offset from which to start counting.</p>
 </div>
+<p>Under some circumstances, a prerelease cannot start with <code>0</code>-for example, in embedded projects where individual characters are encoded as bytes. You can specify an offset from which to start counting.</p>
 <h2 id="tag_format"><code>tag_format</code><a class="headerlink" href="#tag_format" title="Permanent link">&para;</a></h2>
 <p>See <a href="../../commands/bump/#-tag-format"><code>--tag-format</code></a>.</p>
 <h2 id="update_changelog_on_bump"><code>update_changelog_on_bump</code><a class="headerlink" href="#update_changelog_on_bump" title="Permanent link">&para;</a></h2>
@@ -2574,44 +2714,55 @@ regardless of whether the file is present or not in <code>version_files</code>.<
 </code></pre></div>
 <div class="admonition note">
 <p class="admonition-title">Example scenario</p>
+</div>
 <p>We have a project with the following configuration file <code>pyproject.toml</code>:</p>
-<div class="highlight"><span class="filename">pyproject.toml</span><pre><span></span><code><span class="k">[tool.commitizen]</span>
+<div class="codehilite"><pre><span></span><code><span class="err">```</span><span class="n">toml</span><span class="w"> </span><span class="n">title</span><span class="o">=</span><span class="s2">&quot;pyproject.toml&quot;</span>
+<span class="p">[</span><span class="k">tool</span><span class="o">.</span><span class="n">commitizen</span><span class="p">]</span>
 <span class="n">version_files</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
 <span class="w">    </span><span class="s2">&quot;src/__version__.py&quot;</span><span class="p">,</span>
 <span class="w">    </span><span class="s2">&quot;packages/*/pyproject.toml:version&quot;</span><span class="p">,</span>
 <span class="w">    </span><span class="s2">&quot;setup.json:version&quot;</span><span class="p">,</span>
 <span class="p">]</span>
-</code></pre></div>
-<p>For the reference <code>"setup.json:version"</code>, it means that it will look for a file <code>setup.json</code> and will only change the lines that contain the substring <code>"version"</code>.</p>
-<p>For example, if the content of <code>setup.json</code> is:</p>
-<!-- DEPENDENCY: repeated_version_number.json -->
-<div class="highlight"><span class="filename">setup.json</span><pre><span></span><code><span class="p">{</span>
-<span class="w">    </span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;magictool&quot;</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">&quot;version&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;1.2.3&quot;</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">&quot;dependencies&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">        </span><span class="nt">&quot;lodash&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;1.2.3&quot;</span>
+<span class="err">```</span>
+
+<span class="n">For</span><span class="w"> </span><span class="n">the</span><span class="w"> </span><span class="n">reference</span><span class="w"> </span><span class="err">`</span><span class="s2">&quot;setup.json:version&quot;</span><span class="err">`</span><span class="p">,</span><span class="w"> </span><span class="n">it</span><span class="w"> </span><span class="n">means</span><span class="w"> </span><span class="n">that</span><span class="w"> </span><span class="n">it</span><span class="w"> </span><span class="n">will</span><span class="w"> </span><span class="n">look</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="n">file</span><span class="w"> </span><span class="err">`</span><span class="n">setup</span><span class="o">.</span><span class="n">json</span><span class="err">`</span><span class="w"> </span><span class="ow">and</span><span class="w"> </span><span class="n">will</span><span class="w"> </span><span class="n">only</span><span class="w"> </span><span class="n">change</span><span class="w"> </span><span class="n">the</span><span class="w"> </span><span class="n">lines</span><span class="w"> </span><span class="n">that</span><span class="w"> </span><span class="n">contain</span><span class="w"> </span><span class="n">the</span><span class="w"> </span><span class="n">substring</span><span class="w"> </span><span class="err">`</span><span class="s2">&quot;version&quot;</span><span class="err">`</span><span class="o">.</span>
+
+<span class="n">For</span><span class="w"> </span><span class="n">example</span><span class="p">,</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">the</span><span class="w"> </span><span class="n">content</span><span class="w"> </span><span class="n">of</span><span class="w"> </span><span class="err">`</span><span class="n">setup</span><span class="o">.</span><span class="n">json</span><span class="err">`</span><span class="w"> </span><span class="k">is</span><span class="p">:</span>
+
+<span class="o">&lt;!--</span><span class="w"> </span><span class="n">DEPENDENCY</span><span class="p">:</span><span class="w"> </span><span class="n">repeated_version_number</span><span class="o">.</span><span class="n">json</span><span class="w"> </span><span class="o">--&gt;</span>
+
+<span class="err">```</span><span class="n">json</span><span class="w"> </span><span class="n">title</span><span class="o">=</span><span class="s2">&quot;setup.json&quot;</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="s2">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;magictool&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">&quot;version&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;1.2.3&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">&quot;dependencies&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="s2">&quot;lodash&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;1.2.3&quot;</span>
 <span class="w">    </span><span class="p">}</span>
 <span class="p">}</span>
+<span class="err">```</span>
+
+<span class="n">After</span><span class="w"> </span><span class="n">running</span><span class="w"> </span><span class="err">`</span><span class="n">cz</span><span class="w"> </span><span class="n">bump</span><span class="w"> </span><span class="mf">2.0</span><span class="o">.</span><span class="mi">0</span><span class="err">`</span><span class="p">,</span><span class="w"> </span><span class="n">its</span><span class="w"> </span><span class="n">content</span><span class="w"> </span><span class="n">will</span><span class="w"> </span><span class="n">be</span><span class="w"> </span><span class="n">updated</span><span class="w"> </span><span class="n">to</span><span class="p">:</span>
+
+<span class="err">```</span><span class="n">diff</span><span class="w"> </span><span class="n">title</span><span class="o">=</span><span class="s2">&quot;setup.json&quot;</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="s2">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;magictool&quot;</span><span class="p">,</span>
+<span class="o">-</span><span class="w">   </span><span class="s2">&quot;version&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;1.2.3&quot;</span><span class="p">,</span>
+<span class="o">+</span><span class="w">   </span><span class="s2">&quot;version&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2.0.0&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">&quot;dependencies&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="s2">&quot;lodash&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;1.2.3&quot;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+<span class="err">```</span>
 </code></pre></div>
-<p>After running <code>cz bump 2.0.0</code>, its content will be updated to:</p>
-<div class="highlight"><span class="filename">setup.json</span><pre><span></span><code>{
-<span class="w"> </span>   &quot;name&quot;: &quot;magictool&quot;,
-<span class="gd">-   &quot;version&quot;: &quot;1.2.3&quot;,</span>
-<span class="gi">+   &quot;version&quot;: &quot;2.0.0&quot;,</span>
-<span class="w"> </span>   &quot;dependencies&quot;: {
-<span class="w"> </span>       &quot;lodash&quot;: &quot;1.2.3&quot;
-<span class="w"> </span>   }
-}
-</code></pre></div>
-</div>
+
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>Files can be specified using relative (to the execution) paths, absolute paths, or glob patterns.</p>
 </div>
+<p>Files can be specified using relative (to the execution) paths, absolute paths, or glob patterns.</p>
 <div class="admonition note">
 <p class="admonition-title">Historical note</p>
-<p>This option was renamed from <code>files</code> to <code>version_files</code>.</p>
 </div>
+<p>This option was renamed from <code>files</code> to <code>version_files</code>.</p>
 <h2 id="version_provider"><code>version_provider</code><a class="headerlink" href="#version_provider" title="Permanent link">&para;</a></h2>
 <p>Mechanism by which Commitizen reads and writes version information in your project.</p>
 <p>For a detailed explanation, check the <a href="../version_provider/">version provider</a> section.
@@ -2633,7 +2784,7 @@ Which includes, how to create your own version provider.</p>
 </code></pre></div>
 <h2 id="version_scheme"><code>version_scheme</code><a class="headerlink" href="#version_scheme" title="Permanent link">&para;</a></h2>
 <p>Format used for the version.</p>
-<p>For a detail explanation, check <a href="../../commands/bump/#-version-scheme"><code>--version-scheme</code></a>.</p>
+<p>For a detail explanation, check <a href="../version_scheme/">version scheme</a>.</p>
 <p><strong>Available options</strong></p>
 <ul>
 <li><code>pep440</code>: <a href="https://www.python.org/dev/peps/pep-0440/">PEP 440</a>: recommended for Python projects, <strong>default</strong> (for legacy reasons)</li>
@@ -2664,7 +2815,7 @@ Which includes, how to create your own version provider.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="April 5, 2026 09:37:33 UTC">April 5, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 23, 2026 12:38:47 UTC">December 23, 2026</span>
   </span>
 
     

@@ -1,4 +1,4 @@
-# Customizing through a python class
+# Customizing Through a Python Class
 
 The basic steps are:
 
@@ -9,10 +9,10 @@ The basic steps are:
 
 Check an [example](https://github.com/commitizen-tools/commitizen/blob/master/commitizen/cz/conventional_commits/conventional_commits.py) on how to configure `BaseCommitizen`.
 
-You can also automate the steps above through [cookiecutter](https://cookiecutter.readthedocs.io/en/1.7.0/).
+You can also automate the steps above through [copier](https://copier.readthedocs.io/).
 
 ```
-cookiecutter gh:commitizen-tools/commitizen_cz_template
+uvx copier copy gh:commitizen-tools/commitizen_cz_template <project_name>
 ```
 
 See [commitizen_cz_template](https://github.com/commitizen-tools/commitizen_cz_template) for details.

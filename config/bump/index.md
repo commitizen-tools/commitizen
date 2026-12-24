@@ -182,24 +182,23 @@ Example scenario
 
 We have a project with the following configuration file `pyproject.toml`:
 
-pyproject.toml
-
-```
+````
+```toml title="pyproject.toml"
 [tool.commitizen]
 version_files = [
     "src/__version__.py",
     "packages/*/pyproject.toml:version",
     "setup.json:version",
 ]
-```
+````
 
 For the reference `"setup.json:version"`, it means that it will look for a file `setup.json` and will only change the lines that contain the substring `"version"`.
 
 For example, if the content of `setup.json` is:
 
-setup.json
+<!-- DEPENDENCY: repeated_version_number.json -->
 
-```
+```json title="setup.json"
 {
     "name": "magictool",
     "version": "1.2.3",
@@ -211,9 +210,7 @@ setup.json
 
 After running `cz bump 2.0.0`, its content will be updated to:
 
-setup.json
-
-```
+```diff title="setup.json"
 {
     "name": "magictool",
 -   "version": "1.2.3",
@@ -222,6 +219,8 @@ setup.json
         "lodash": "1.2.3"
     }
 }
+```
+
 ```
 
 Note
@@ -236,7 +235,8 @@ This option was renamed from `files` to `version_files`.
 
 Mechanism by which Commitizen reads and writes version information in your project.
 
-For a detailed explanation, check the [version provider](https://commitizen-tools.github.io/commitizen/config/version_provider/index.md) section. Which includes, how to create your own version provider.
+For a detailed explanation, check the [version provider](https://commitizen-tools.github.io/commitizen/config/version_provider/index.md) section.
+Which includes, how to create your own version provider.
 
 **Available options**
 
@@ -252,15 +252,16 @@ For a detailed explanation, check the [version provider](https://commitizen-tool
 **Example**
 
 ```
-[tool.commitizen]
-version_provider = "pep621"
+
+[tool.commitizen] version_provider = "pep621"
+
 ```
 
 ## `version_scheme`
 
 Format used for the version.
 
-For a detail explanation, check [`--version-scheme`](https://commitizen-tools.github.io/commitizen/commands/bump/#-version-scheme).
+For a detail explanation, check [version scheme](https://commitizen-tools.github.io/commitizen/config/version_scheme/index.md).
 
 **Available options**
 
@@ -271,6 +272,8 @@ For a detail explanation, check [`--version-scheme`](https://commitizen-tools.gi
 **Example**
 
 ```
-[tool.commitizen]
-version_scheme = "semver2"
+
+[tool.commitizen] version_scheme = "semver2"
+
+```
 ```

@@ -16,7 +16,7 @@
         <link rel="prev" href="../config_file/">
       
       
-        <link rel="next" href="../changelog_template/">
+        <link rel="next" href="../version_provider/">
       
       
         
@@ -844,6 +844,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../config/changelog_format/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog Format
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../config/version_provider/" class="md-nav__link">
         
   
@@ -852,6 +880,34 @@
     
   
     Version Provider
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../config/version_scheme/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Version Scheme
   
 
     
@@ -1119,6 +1175,90 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../version_provider/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Custom Version Provider
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../version_scheme/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Custom Version Scheme
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../changelog_format/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Custom Changelog Format
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -2271,7 +2411,7 @@
 
 
 
-<h1 id="customizing-through-a-python-class">Customizing through a python class<a class="headerlink" href="#customizing-through-a-python-class" title="Permanent link">&para;</a></h1>
+<h1 id="customizing-through-a-python-class">Customizing Through a Python Class<a class="headerlink" href="#customizing-through-a-python-class" title="Permanent link">&para;</a></h1>
 <p>The basic steps are:</p>
 <ol>
 <li>Inheriting from <code>BaseCommitizen</code>.</li>
@@ -2280,8 +2420,8 @@
 <li>Expose the class as a <code>commitizen.plugin</code> entrypoint.</li>
 </ol>
 <p>Check an <a href="https://github.com/commitizen-tools/commitizen/blob/master/commitizen/cz/conventional_commits/conventional_commits.py">example</a> on how to configure <code>BaseCommitizen</code>.</p>
-<p>You can also automate the steps above through <a href="https://cookiecutter.readthedocs.io/en/1.7.0/">cookiecutter</a>.</p>
-<div class="highlight"><pre><span></span><code>cookiecutter<span class="w"> </span>gh:commitizen-tools/commitizen_cz_template
+<p>You can also automate the steps above through <a href="https://copier.readthedocs.io/">copier</a>.</p>
+<div class="highlight"><pre><span></span><code>uvx<span class="w"> </span>copier<span class="w"> </span>copy<span class="w"> </span>gh:commitizen-tools/commitizen_cz_template<span class="w"> </span>&lt;project_name&gt;
 </code></pre></div>
 <p>See <a href="https://github.com/commitizen-tools/commitizen_cz_template">commitizen_cz_template</a> for details.</p>
 <p>See <a href="../../third-party-plugins/about/">Third-party plugins</a> for more details on how to create a third-party Commitizen plugin.</p>
@@ -2574,7 +2714,7 @@ You can customize it of course, and the following variables are the ones you nee
 </tr>
 <tr>
 <td><code>changelog_message_builder_hook</code></td>
-<td><code>method: (dict, git.GitCommit) -&gt; dict | list | None</code></td>
+<td><code>method: (dict, git.GitCommit) -&gt; dict                                   | list     | None</code></td>
 <td>NO</td>
 <td>Customize with extra information your message output, like adding links, this function is executed per parsed commit. Each GitCommit contains the following attrs: <code>rev</code>, <code>title</code>, <code>body</code>, <code>author</code>, <code>author_email</code>. Returning a falsy value ignore the commit.</td>
 </tr>
@@ -2706,7 +2846,7 @@ Migration should be straight-forward for legacy plugins:</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="October 3, 2026 09:14:45 UTC">October 3, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 23, 2026 12:38:47 UTC">December 23, 2026</span>
   </span>
 
     

@@ -32,12 +32,16 @@ Commitizen is a release management tool for teams that enforce Conventional Comm
 - [commit](https://commitizen-tools.github.io/commitizen/config/commit/index.md): Settings for interactive commit creation and prompts.
 - [check](https://commitizen-tools.github.io/commitizen/config/check/index.md): Settings for commit message validation.
 - [changelog](https://commitizen-tools.github.io/commitizen/config/changelog/index.md): Settings for changelog generation and formatting.
+- [Changelog Format](https://commitizen-tools.github.io/commitizen/config/changelog_format/index.md): Choose the format used to read and write changelog files.
 - [Version Provider](https://commitizen-tools.github.io/commitizen/config/version_provider/index.md): How Commitizen reads and writes versions for different project types.
 
 ## Advanced Customization
 
 - [Customize via config file](https://commitizen-tools.github.io/commitizen/customization/config_file/index.md): Define custom commit and bump rules in project configuration.
 - [Customized Python Class](https://commitizen-tools.github.io/commitizen/customization/python_class/index.md): Implement a Python class for fully custom behavior.
+- [Custom Version Provider](https://commitizen-tools.github.io/commitizen/customization/version_provider/index.md): Implement a custom version provider to read and write version data.
+- [Custom Version Scheme](https://commitizen-tools.github.io/commitizen/customization/version_scheme/index.md): Implement a custom version scheme to parse and bump versions.
+- [Custom Changelog Format](https://commitizen-tools.github.io/commitizen/customization/changelog_format/index.md): Implement a custom changelog format to read and write changelog files.
 - [Changelog Template](https://commitizen-tools.github.io/commitizen/customization/changelog_template/index.md): Customize changelog output templates.
 
 ## Tutorials
