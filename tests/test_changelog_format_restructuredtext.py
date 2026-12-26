@@ -385,3 +385,21 @@ def test_get_metadata_custom_tag_format(
     changelog.write_text(content)
 
     assert format_with_tags.get_metadata(str(changelog)).latest_version == expected
+
+
+@pytest.mark.parametrize(
+    "content",
+    [
+        pytest.param("Changelog\n=========\n\n\n1.0.0\n-----\n", id="two-blank-lines"),
+        pytest.param(
+            "Changelog\n=========\n\n\n\n1.0.0\n-----\n", id="three-blank-lines"
+        ),
+    ],
+)
+def test_get_metadata_with_consecutive_blank_lines(
+    tmp_path: Path, format: RestructuredText, content: str
+):
+    changelog = tmp_path / format.default_changelog_file
+    changelog.write_text(content)
+
+    assert format.get_metadata(str(changelog)).latest_version == "1.0.0"

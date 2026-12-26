@@ -73,7 +73,8 @@ class RestructuredText(BaseFormat):
 
 def _is_overlined_title(first: str, second: str, third: str) -> bool:
     return (
-        len(first) == len(third) >= len(second)
+        first != ""
+        and len(first) == len(third) >= len(second)
         and first[0] == third[0]
         and all(char == first[0] for char in first)
         and _is_underlined_title(second, third)
@@ -82,7 +83,8 @@ def _is_overlined_title(first: str, second: str, third: str) -> bool:
 
 def _is_underlined_title(first: str, second: str) -> bool:
     return (
-        len(second) >= len(first)
+        second != ""
+        and len(second) >= len(first)
         and not second.isalnum()
         and all(char == second[0] for char in second)
     )
