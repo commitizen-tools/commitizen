@@ -57,11 +57,14 @@ class Check:
 
         # we need to distinguish between None and [], which is a valid value
         allowed_prefixes = arguments.get("allowed_prefixes")
-        self.allowed_prefixes: list[str] = (
+        configured_prefixes: list[str] = (
             allowed_prefixes
             if allowed_prefixes is not None
             else config.settings["allowed_prefixes"]
         )
+        # Every message starts with an empty string, so an empty prefix would
+        # skip validation for all messages. Ignore empty entries.
+        self.allowed_prefixes = [prefix for prefix in configured_prefixes if prefix]
 
         num_exclusive_args_provided = sum(
             arg is not None

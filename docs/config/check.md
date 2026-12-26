@@ -16,6 +16,8 @@ Disallow empty commit messages. Useful in CI.
 
 List of prefixes that commitizen ignores when verifying messages.
 
+Empty strings are ignored. Every commit message starts with an empty string, so an empty prefix would skip validation for all messages.
+
 ## `message_length_limit`
 
 - Type: `int`
