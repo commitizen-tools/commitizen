@@ -199,7 +199,7 @@ wheels = [
 
 [[package]]
 name = "commitizen"
-version = "4.21.1"
+version = "4.21.2"
 source = { editable = "." }
 dependencies = [
     { name = "argcomplete" },

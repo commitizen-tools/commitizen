@@ -1,3 +1,9 @@
+## v4.21.2 (2026-12-27)
+
+### Fix
+
+- **changelog**: don't crash on consecutive blank lines in rst changelogs
+
 ## v4.21.1 (2026-12-23)
 
 ### Fix
