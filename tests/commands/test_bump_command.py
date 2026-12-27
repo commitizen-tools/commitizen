@@ -1761,3 +1761,28 @@ def test_bump_allow_no_commit_issue(
     util.run_cli(
         "bump", "--allow-no-commit", "--prerelease", "rc"
     )  # Should not fail when changelog generation runs with no new commits
+
+
+def test_bump_after_prerelease_with_external_version_provider(
+    tmp_git_project: Path, util: UtilFixture
+) -> None:
+    """Issue #1068: a prerelease can become a final release without new commits."""
+    # Arrange
+    (tmp_git_project / "pyproject.toml").write_text(
+        dedent("""\
+            [project]
+            version = "0.1.0"
+
+            [tool.commitizen]
+            version_provider = "pep621"
+            update_changelog_on_bump = true
+            """)
+    )
+    util.create_file_and_commit("feat: new user interface")
+    util.run_cli("bump", "--yes", "--prerelease", "alpha")
+
+    # Act
+    util.run_cli("bump", "--yes")
+
+    # Assert
+    assert git.tag_exist("0.2.0")
