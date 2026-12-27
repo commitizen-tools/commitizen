@@ -220,3 +220,26 @@ def test_monorepo_get_version_tags_filters_sibling_components(
     captured = capsys.readouterr()
     assert "unexpected-tag" in captured.err
     assert "1.0.0-library-z" not in captured.err
+
+
+@pytest.mark.parametrize(
+    ("tag_format", "own_tag", "other_tag"),
+    [
+        ("my.pkg-v$version", "my.pkg-v1.0.0", "myXpkg-v1.0.0"),
+        ("v$version+build", "v1.0.0+build", "v1.0.0build"),
+        ("(v$version)", "(v1.0.0)", "v1.0.0"),
+    ],
+)
+def test_tag_format_literal_text_is_not_a_regex(tag_format, own_tag, other_tag):
+    """The literal parts of ``tag_format`` are a template, not a regex.
+
+    A tag generated from the format must be recognised again, and a tag
+    that only matches if ``.``/``+``/parentheses act as regex syntax
+    must not be treated as a version tag.
+    """
+    rules = TagRules(tag_format=tag_format)
+
+    assert rules.normalize_tag("1.0.0") == own_tag
+    assert rules.is_version_tag(own_tag) is True
+    assert str(rules.extract_version(_git_tag(own_tag))) == "1.0.0"
+    assert rules.is_version_tag(other_tag) is False
