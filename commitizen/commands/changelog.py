@@ -281,7 +281,9 @@ class Changelog:
         )
         if self.change_type_order:
             tree = changelog.generate_ordered_changelog_tree(
-                tree, self.change_type_order
+                tree,
+                self.change_type_order,
+                sort_by_scope=self.config.settings["changelog_sort_by_scope"],
             )
 
         changelog_out = changelog.render_changelog(
