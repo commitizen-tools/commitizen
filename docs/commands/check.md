@@ -121,7 +121,7 @@ permit them. Since `git commit` accepts the `--allow-empty-message` flag (primar
 
 ### `--allowed-prefixes`
 
-Skip validation for commit messages that start with the specified prefixes.
+Skip validation for commit messages that start with the specified prefixes. Empty strings are ignored.
 
 If not set, commit messages starting with the following prefixes are ignored by `cz check`:
 

@@ -370,6 +370,73 @@ def test_check_command_override_allowed_prefixes_config(config):
         )()
 
 
+def test_check_command_ignores_empty_allowed_prefixes_arg(config):
+    with pytest.raises(InvalidCommitMessageError):
+        commands.Check(
+            config=config,
+            arguments={"message": "utter nonsense", "allowed_prefixes": ["Merge", ""]},
+        )()
+
+
+def test_check_command_ignores_empty_allowed_prefixes_config(config):
+    config.settings["allowed_prefixes"] = ["Merge", ""]
+    with pytest.raises(InvalidCommitMessageError):
+        commands.Check(config=config, arguments={"message": "utter nonsense"})()
+
+
+def test_check_command_only_empty_allowed_prefix_skips_nothing(
+    config, util: UtilFixture
+):
+    with pytest.raises(InvalidCommitMessageError):
+        util.run_cli("check", "--message", "utter nonsense", "--allowed-prefixes", "")
+
+    # the argument still replaces the config, so "Merge" is not skipped either
+    config.settings["allowed_prefixes"] = ["Merge"]
+    with pytest.raises(InvalidCommitMessageError):
+        commands.Check(
+            config=config,
+            arguments={"message": "Merge branch 'main'", "allowed_prefixes": [""]},
+        )()
+
+
+@pytest.mark.parametrize(
+    ("message", "prefixes"),
+    [("Merge branch 'main'", ["Merge", ""]), ("feat: add x", [""])],
+)
+def test_check_command_empty_allowed_prefix_keeps_valid_messages(
+    config, success_mock: MockType, message: str, prefixes: list[str]
+):
+    commands.Check(
+        config=config,
+        arguments={"message": message, "allowed_prefixes": prefixes},
+    )()
+    success_mock.assert_called_once()
+
+
+def test_check_command_empty_allowed_prefix_keeps_length_limit(config):
+    with pytest.raises(CommitMessageLengthExceededError):
+        commands.Check(
+            config=config,
+            arguments={
+                "message": "feat: a long subject",
+                "message_length_limit": 10,
+                "allowed_prefixes": [""],
+            },
+        )()
+
+
+def test_check_command_empty_allowed_prefix_with_rev_range(config, mocker: MockFixture):
+    mocker.patch(
+        "commitizen.git.get_commits",
+        return_value=_build_fake_git_commits(["utter nonsense"]),
+    )
+    with pytest.raises(InvalidCommitMessageError, match="utter nonsense"):
+        commands.Check(
+            config=config,
+            arguments={"rev_range": "HEAD~1..HEAD", "allowed_prefixes": [""]},
+        )()
+
+
 def test_check_command_with_pipe_message(
     mocker: MockFixture, capsys, util: UtilFixture
 ):
