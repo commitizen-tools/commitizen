@@ -1,12 +1,13 @@
 from __future__ import annotations
 
+from importlib import metadata
 from typing import TYPE_CHECKING
 
 import pytest
 
 from commitizen import cmd
 from commitizen.exceptions import VersionProviderUnknown
-from commitizen.providers import get_provider
+from commitizen.providers import VersionProvider, get_provider
 from commitizen.providers.cargo_provider import CargoProvider
 from commitizen.providers.commitizen_provider import CommitizenProvider
 from commitizen.providers.composer_provider import ComposerProvider
@@ -17,6 +18,8 @@ from commitizen.providers.uv_provider import UvProvider
 
 if TYPE_CHECKING:
     from pathlib import Path
+
+    from pytest_mock import MockerFixture
 
     from commitizen.config.base_config import BaseConfig
     from commitizen.providers.base_provider import FileProvider
@@ -32,6 +35,32 @@ def test_raise_for_unknown_provider(config: BaseConfig):
     config.settings["version_provider"] = "unknown"
     with pytest.raises(VersionProviderUnknown):
         get_provider(config)
+
+
+def test_custom_provider_extends_exported_base_class(
+    config: BaseConfig, mocker: MockerFixture
+):
+    """A custom provider built as `docs/customization/version_provider.md` shows is loaded."""
+
+    # Arrange
+    class MyProvider(VersionProvider):
+        def get_version(self) -> str:
+            return "1.2.3"
+
+        def set_version(self, version: str) -> None:
+            pass
+
+    entry_point = mocker.Mock()
+    entry_point.load.return_value = MyProvider
+    mocker.patch.object(metadata, "entry_points", return_value=(entry_point,))
+    config.settings["version_provider"] = "my-provider"
+
+    # Act
+    provider = get_provider(config)
+
+    # Assert
+    assert isinstance(provider, MyProvider)
+    assert provider.get_version() == "1.2.3"
 
 
 @pytest.mark.parametrize("encoding", ["utf-8", "latin-1"])
