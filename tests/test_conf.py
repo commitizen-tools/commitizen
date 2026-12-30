@@ -475,6 +475,19 @@ class TestTomlConfig:
             TomlConfig(data=existing_content, path=path)
 
 
+def test_json_config_writes_end_with_one_newline(tmp_path):
+    path = tmp_path / ".cz.json"
+    json_config = JsonConfig(data="{}", path=path)
+
+    json_config.init_empty_config_content()
+    assert path.read_text(encoding="utf-8").endswith("}\n")
+
+    json_config.set_key("version", "1.0.0")
+    content = path.read_text(encoding="utf-8")
+    assert content.endswith("}\n")
+    assert not content.endswith("\n\n")
+
+
 @pytest.mark.parametrize(
     "config_file",
     [
