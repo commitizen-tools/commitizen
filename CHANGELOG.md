@@ -1,3 +1,9 @@
+## v4.21.3 (2026-12-30)
+
+### Fix
+
+- **providers**: export VersionProvider from commitizen.providers again
+
 ## v4.21.2 (2026-12-27)
 
 ### Fix
