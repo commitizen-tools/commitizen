@@ -335,6 +335,8 @@ class Bump:
         if self.changelog_flag:
             changelog_args = {
                 "unreleased_version": new_tag_version,
+                # The settings have no version when an external provider is used
+                "current_version": str(current_version),
                 "template": self.template,
                 "extras": self.extras,
                 "incremental": True,
