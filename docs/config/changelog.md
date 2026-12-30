@@ -44,6 +44,21 @@ Changelog format used to read and write the changelog file.
 
 See [Changelog Format](./changelog_format.md) for details.
 
+## `changelog_sort_by_scope`
+
+Sort entries by scope within each change type in each release.
+The sort is alphabetical and case-sensitive.
+Entries with the same scope keep their commit order.
+Entries without a scope come last.
+
+- Type: `bool`
+- Default: `False`
+
+```toml title="pyproject.toml"
+[tool.commitizen]
+changelog_sort_by_scope = true
+```
+
 ## `encoding`
 
 Character encoding used to read and write the changelog file.

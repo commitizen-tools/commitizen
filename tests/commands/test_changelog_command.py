@@ -1178,6 +1178,30 @@ def test_changelog_with_customized_change_type_order(
 
 
 @pytest.mark.usefixtures("tmp_commitizen_project")
+def test_changelog_sort_by_scope(
+    config_path: Path,
+    changelog_path: Path,
+    file_regression: FileRegressionFixture,
+    util: UtilFixture,
+) -> None:
+    """Sort each change type by scope and keep commit order within a scope."""
+    # Arrange
+    with config_path.open("a") as f:
+        f.write("changelog_sort_by_scope = true\n")
+    util.create_file_and_commit("fix(api): accept empty input")
+    util.create_file_and_commit("fix(cli): print errors")
+    util.create_file_and_commit("fix(api): reject invalid input")
+    util.create_file_and_commit("fix: handle timeouts")
+    util.create_file_and_commit("feat(web): show progress")
+
+    # Act
+    util.run_cli("changelog")
+
+    # Assert
+    file_regression.check(changelog_path.read_text(), extension=".md")
+
+
+@pytest.mark.usefixtures("tmp_commitizen_project")
 def test_empty_commit_list(mocker: MockFixture, util: UtilFixture):
     util.create_file_and_commit("feat: a new world")
 

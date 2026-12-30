@@ -199,18 +199,29 @@ def process_commit_message(
 
 
 def generate_ordered_changelog_tree(
-    tree: Iterable[Mapping[str, Any]], change_type_order: list[str]
+    tree: Iterable[Mapping[str, Any]],
+    change_type_order: list[str],
+    *,
+    sort_by_scope: bool = False,
 ) -> Generator[dict[str, Any], None, None]:
+    """Order change types per release and optionally group entries by scope."""
     if len(set(change_type_order)) != len(change_type_order):
         raise InvalidConfigurationError(
             f"Change types contain duplicated types ({change_type_order})"
         )
 
     for entry in tree:
-        yield {
-            **entry,
-            "changes": _calculate_sorted_changes(change_type_order, entry["changes"]),
-        }
+        changes = _calculate_sorted_changes(change_type_order, entry["changes"])
+        if sort_by_scope:
+            for change_type, messages in changes.items():
+                changes[change_type] = sorted(messages, key=_scope_sort_key)
+        yield {**entry, "changes": changes}
+
+
+def _scope_sort_key(message: Mapping[str, Any]) -> tuple[bool, str]:
+    """Place unscoped entries last, preserving commit order for equal scopes."""
+    scope = message.get("scope") or ""
+    return not scope, scope
 
 
 def _calculate_sorted_changes(
