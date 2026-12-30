@@ -34,6 +34,7 @@ class JsonConfig(BaseConfig):
             self.path, "a", encoding=self._settings["encoding"]
         ) as json_file:
             json.dump({"commitizen": {}}, json_file)
+            json_file.write("\n")
 
     def set_key(self, key: str, value: object) -> Self:
         with self.path.open("rb") as f:
@@ -42,6 +43,7 @@ class JsonConfig(BaseConfig):
         config_doc["commitizen"][key] = value
         with smart_open(self.path, "w", encoding=self._settings["encoding"]) as f:
             json.dump(config_doc, f, indent=2)
+            f.write("\n")
         return self
 
     def _parse_setting(self, data: bytes | str) -> None:
