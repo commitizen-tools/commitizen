@@ -36,6 +36,20 @@ def update_version_in_files(
     """
     updated_files = []
 
+    # Only replace the current version when it stands alone as a version,
+    # not when it is part of a longer one: bumping 1.2.3 must not turn
+    # 11.2.3 into 12.0.0 or 1.2.30 into 2.0.00, and such a longer version
+    # alone in a file must not satisfy the consistency check. A leading
+    # ``v`` (``v1.2.3``) and a trailing sentence dot are still allowed.
+    # Trailing zero components are padding for the same version, as in
+    # ``AssemblyVersion("1.2.3.0")``: keep them, so it bumps to 2.0.0.0.
+    # A non-zero extra component (1.2.3.4, 1.2.3.0.1) is a different
+    # longer version and stays untouched; the guards after the optional
+    # zero group enforce that, including for 1.2.3.00.
+    version_pattern = re.compile(
+        rf"(?<!\d)(?<!\d\.){re.escape(current_version)}((?:\.0)+)?(?!\d)(?!\.\d)"
+    )
+
     for path, pattern in _resolve_files_and_regexes(version_files, current_version):
         current_version_found = False
         bumped_lines = []
@@ -43,7 +57,9 @@ def update_version_in_files(
         with open(path, encoding=encoding) as version_file:
             for line in version_file:
                 bumped_line = (
-                    line.replace(current_version, new_version)
+                    version_pattern.sub(
+                        lambda match: new_version + (match.group(1) or ""), line
+                    )
                     if pattern.search(line)
                     else line
                 )
