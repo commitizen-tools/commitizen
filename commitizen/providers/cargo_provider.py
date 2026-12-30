@@ -53,13 +53,18 @@ class CargoProvider(TomlProvider):
             assert isinstance(packages, AoT)
 
         try:
-            cargo_package_name = cargo_toml_content["package"]["name"]  # type: ignore[index]
+            root_package = cargo_toml_content["package"]
             if TYPE_CHECKING:
-                assert isinstance(cargo_package_name, str)
-            for i, package in enumerate(packages):
-                if package["name"] == cargo_package_name:
-                    cargo_lock_content["package"][i]["version"] = version  # type: ignore[index]
-                    break
+                assert isinstance(root_package, dict)
+            cargo_package_name = root_package["name"]
+            # With a workspace, only `workspace.package.version` is bumped
+            if "workspace" not in cargo_toml_content or isinstance(
+                root_package.get("version"), dict
+            ):
+                for i, package in enumerate(packages):
+                    if package["name"] == cargo_package_name:
+                        cargo_lock_content["package"][i]["version"] = version  # type: ignore[index]
+                        break
         except NonExistentKey:
             pass  # virtual manifest, there is no root package
 

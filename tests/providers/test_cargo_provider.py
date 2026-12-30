@@ -588,3 +588,46 @@ def test_cargo_provider_workspace_with_root_package(
 
     # Assert
     assert lock_file.read_text() == dedent(lock_content.format(version="42.1"))
+
+
+def test_cargo_provider_workspace_with_root_package_with_own_version(
+    config: BaseConfig,
+    chdir: Path,
+):
+    """Only the workspace version is bumped, so the root entry must stay as it is."""
+    cargo_toml = """\
+        [package]
+        name = "root"
+        version = "1.0.0"
+
+        [workspace]
+        members = ["inherits"]
+
+        [workspace.package]
+        version = "{version}"
+        """
+    lock_content = """\
+        version = 4
+
+        [[package]]
+        name = "inherits"
+        version = "{version}"
+
+        [[package]]
+        name = "root"
+        version = "1.0.0"
+        """
+    file = chdir / CargoProvider.filename
+    file.write_text(dedent(cargo_toml.format(version="0.1.0")))
+    lock_file = chdir / CargoProvider.lock_filename
+    lock_file.write_text(dedent(lock_content.format(version="0.1.0")))
+    (chdir / "inherits").mkdir()
+    (chdir / "inherits" / "Cargo.toml").write_text(
+        '[package]\nname = "inherits"\nversion.workspace = true\n'
+    )
+    config.settings["version_provider"] = "cargo"
+
+    get_provider(config).set_version("42.1")
+
+    assert file.read_text() == dedent(cargo_toml.format(version="42.1"))
+    assert lock_file.read_text() == dedent(lock_content.format(version="42.1"))
