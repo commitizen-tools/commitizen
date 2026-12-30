@@ -339,6 +339,34 @@ def test_update_version_in_files_with_different_encodings(tmp_path, encoding, fi
     assert f'version = "{old_version}"' not in updated_content
 
 
+@pytest.mark.parametrize("matches", [True, False])
+def test_version_patterns_with_base_dir(tmp_path: Path, matches: bool) -> None:
+    """Only the pattern can contain wildcards. The base directory is literal."""
+    # Arrange
+    base_dir = tmp_path / "app[1]"
+    base_dir.mkdir()
+    files = [base_dir / "a.txt", base_dir / "b.txt", tmp_path / "absolute.txt"]
+    for file in files:
+        file.write_text("version: 1.0\nother: 1.0\n", encoding="utf-8")
+    patterns = ["*.txt:^version:", "a.txt:^version:", f"{files[2]}:^version:"]
+
+    # Act
+    updated = bump.update_version_in_files(
+        "1.0",
+        "2.0",
+        patterns if matches else ["missing*.txt"],
+        base_dir=base_dir,
+        check_consistency=True,
+        encoding="utf-8",
+    )
+
+    # Assert
+    assert updated == (sorted(map(str, files)) if matches else [])
+    expected = "2.0" if matches else "1.0"
+    for file in files:
+        assert file.read_text(encoding="utf-8") == f"version: {expected}\nother: 1.0\n"
+
+
 def test_update_version_in_files_return_value(version_files):
     """Test that update_version_in_files returns the correct list of updated files."""
     old_version = "1.2.3"

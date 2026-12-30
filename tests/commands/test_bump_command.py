@@ -415,6 +415,45 @@ def test_bump_when_no_new_commit(util: UtilFixture):
         util.run_cli("bump", "--yes")
 
 
+@pytest.mark.parametrize("explicit_config", [False, True])
+def test_bump_version_files_from_subdirectory(
+    pyproject: Path,
+    util: UtilFixture,
+    monkeypatch: pytest.MonkeyPatch,
+    explicit_config: bool,
+) -> None:
+    """Bump must stage an untracked version file relative to the selected config."""
+    # Arrange
+    root = pyproject.parent
+    tools = root / "tools"
+    tools.mkdir()
+    config = pyproject
+    args = []
+    if explicit_config:
+        (root / "package").mkdir()
+        config = pyproject.rename(root / "package/pyproject.toml")
+        args = ["--config", "../package/pyproject.toml"]
+        (tools / "src").mkdir()
+        (tools / "src/version.txt").write_text("0.1.0", encoding="utf-8")
+    with config.open("a", encoding="utf-8") as file:
+        file.write('version_files = ["src/version.txt"]\n')
+    util.create_file_and_commit("feat: add feature")
+    target = config.parent / "src/version.txt"
+    target.parent.mkdir()
+    target.write_text("0.1.0", encoding="utf-8")
+    monkeypatch.chdir(tools)
+
+    # Act
+    util.run_cli(*args, "bump", "--yes")
+
+    # Assert
+    assert "0.2.0" in config.read_text(encoding="utf-8")
+    assert target.read_text(encoding="utf-8") == "0.2.0"
+    assert target.relative_to(root).as_posix() in git.get_filenames_in_commit()
+    if explicit_config:
+        assert (tools / "src/version.txt").read_text(encoding="utf-8") == "0.1.0"
+
+
 def test_bump_when_version_inconsistent_in_version_files(
     tmp_commitizen_project, util: UtilFixture
 ):
@@ -436,8 +475,14 @@ def test_bump_when_version_inconsistent_in_version_files(
 
 @pytest.mark.parametrize("dry_run", [False, True])
 @pytest.mark.parametrize("use_config", [False, True])
+@pytest.mark.parametrize("subdirectory", [False, True])
 def test_bump_consistency_rejects_mismatched_version_before_dry_run_exit(
-    tmp_commitizen_project: Path, util: UtilFixture, dry_run: bool, use_config: bool
+    tmp_commitizen_project: Path,
+    util: UtilFixture,
+    dry_run: bool,
+    use_config: bool,
+    subdirectory: bool,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """A consistency check can be enabled permanently and run without changes."""
     # Arrange
@@ -455,17 +500,33 @@ def test_bump_consistency_rejects_mismatched_version_before_dry_run_exit(
     if not use_config:
         args.append("--check-consistency")
 
+    config_before = config_file.read_bytes()
+    head = cmd.run(["git", "rev-parse", "HEAD"]).out
+    if subdirectory:
+        (tmp_commitizen_project / "tools").mkdir()
+        monkeypatch.chdir(tmp_commitizen_project / "tools")
+    expected_path = str(version_file) if subdirectory else "version.txt"
+
     # Act
-    with pytest.raises(CurrentVersionNotFoundError, match=r"not found in version.txt"):
+    with pytest.raises(
+        CurrentVersionNotFoundError, match=re.escape(f"not found in {expected_path}")
+    ):
         util.run_cli("bump", *args)
 
     # Assert
     assert version_file.read_text(encoding="utf-8") == "0.0.9"
-    assert not git.tag_exist("0.2.0")
+    assert config_file.read_bytes() == config_before
+    assert cmd.run(["git", "rev-parse", "HEAD"]).out == head
+    assert git.is_staging_clean()
+    assert not git.get_tag_names()
 
 
+@pytest.mark.parametrize("subdirectory", [False, True])
 def test_bump_consistency_dry_run_does_not_write_files(
-    tmp_commitizen_project: Path, util: UtilFixture
+    tmp_commitizen_project: Path,
+    util: UtilFixture,
+    subdirectory: bool,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """A valid version passes validation without changing files or creating a tag."""
     # Arrange
@@ -476,6 +537,10 @@ def test_bump_consistency_dry_run_does_not_write_files(
         config.write('\nversion_files = ["version.txt"]\n')
     util.create_file_and_commit("feat: add feature")
     config_before = config_file.read_bytes()
+    head = cmd.run(["git", "rev-parse", "HEAD"]).out
+    if subdirectory:
+        (tmp_commitizen_project / "tools").mkdir()
+        monkeypatch.chdir(tmp_commitizen_project / "tools")
 
     # Act
     with pytest.raises(DryRunExit):
@@ -484,7 +549,9 @@ def test_bump_consistency_dry_run_does_not_write_files(
     # Assert
     assert version_file.read_text(encoding="utf-8") == "0.1.0"
     assert config_file.read_bytes() == config_before
-    assert not git.tag_exist("0.2.0")
+    assert cmd.run(["git", "rev-parse", "HEAD"]).out == head
+    assert git.is_staging_clean()
+    assert not git.get_tag_names()
 
 
 def test_bump_major_version_zero_when_major_is_not_zero(

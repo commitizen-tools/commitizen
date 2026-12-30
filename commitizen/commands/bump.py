@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import warnings
 from logging import getLogger
+from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
 import questionary
@@ -321,12 +322,18 @@ class Bump:
 
         updated_files: list[str] = []
         changelog_file_name = None
+        # Keep relative paths in diagnostics when the config is in the current directory.
+        base_dir = self.config.path.parent.resolve() if self.config.has_path else None
+        if base_dir == Path.cwd():
+            base_dir = None
+
         dry_run = self.arguments["dry_run"]
         if dry_run and self.check_consistency:
             bump.update_version_in_files(
                 str(current_version),
                 str(new_version),
                 self.bump_settings["version_files"],
+                base_dir=base_dir,
                 check_consistency=True,
                 encoding=self.config.settings["encoding"],
                 dry_run=True,
@@ -372,6 +379,7 @@ class Bump:
                 str(current_version),
                 str(new_version),
                 self.bump_settings["version_files"],
+                base_dir=base_dir,
                 check_consistency=self.check_consistency,
                 encoding=self.config.settings["encoding"],
             )
