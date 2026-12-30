@@ -107,10 +107,42 @@ class TagRules:
         If star is `True`, the `*` character will be considered as a wildcard.
         """
         tag_regexes = get_tag_regexes(self.scheme.parser.pattern)
-        format_regex = tag_pattern.replace("*", "(?:.*?)") if star else tag_pattern
-        for pattern, regex in tag_regexes.items():
-            format_regex = format_regex.replace(pattern, regex)
-        return format_regex
+        if star:
+            # Ignored formats may use regex syntax (e.g. the monorepo
+            # guidance's negative lookahead) on top of the ``*`` wildcard,
+            # so their literal text is left as-is.
+            format_regex = tag_pattern.replace("*", "(?:.*?)")
+            for pattern, regex in tag_regexes.items():
+                format_regex = format_regex.replace(pattern, regex)
+            return format_regex
+
+        # A tag format is a template: the text around the placeholders is
+        # copied verbatim into the generated tag, so it must match
+        # literally when reading tags back. Escape it instead of letting
+        # characters such as ``.``, ``+`` or parentheses act as regex
+        # syntax, which both rejected tags generated from formats like
+        # ``v$version+build`` and accepted lookalikes like
+        # ``myXpkg-v1.0.0`` for ``my.pkg-v$version``.
+        names = sorted(
+            (key[1:] for key in tag_regexes if not key.startswith("${")),
+            key=len,
+            reverse=True,
+        )
+        placeholder = re.compile(
+            r"\$\$"
+            r"|\$\{(" + "|".join(map(re.escape, names)) + r")\}"
+            r"|\$(" + "|".join(map(re.escape, names)) + r")(?![A-Za-z0-9_])"
+        )
+        parts: list[str] = []
+        pos = 0
+        for match in placeholder.finditer(tag_pattern):
+            parts.append(re.escape(tag_pattern[pos : match.start()]))
+            name = match.group(1) or match.group(2)
+            # ``$$`` is the template escape for a literal ``$``
+            parts.append(re.escape("$") if name is None else tag_regexes[f"${name}"])
+            pos = match.end()
+        parts.append(re.escape(tag_pattern[pos:]))
+        return "".join(parts)
 
     def _version_tag_error(self, tag: str) -> str:
         """Format the error message for an invalid version tag"""
