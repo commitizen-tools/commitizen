@@ -298,8 +298,11 @@ class Bump:
             out.write(str(new_version))
             raise DryRunExit()
 
+        message_template = self.bump_settings["bump_message"]
+        if message_template is None:
+            message_template = self.cz.default_bump_message
         message = bump.create_commit_message(
-            current_version, new_version, self.bump_settings["bump_message"]
+            current_version, new_version, message_template
         )
         # Report found information
         information = f"{message}\ntag to create: {new_tag_version}\n"

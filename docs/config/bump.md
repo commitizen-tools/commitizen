@@ -15,7 +15,9 @@ annotated_tag = true
 
 Template used to specify the commit message generated when bumping.
 
-Defaults to: `bump: version $current_version → $new_version`
+If no `bump_message` is configured, the selected plugin can provide a default template.
+If the plugin does not provide one, the default is `bump: version $current_version → $new_version`.
+The `--bump-message` command-line option overrides both the configuration and the plugin default.
 
 | Variable           | Description                         |
 | ------------------ | ----------------------------------- |
