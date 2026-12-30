@@ -398,3 +398,46 @@ def test_update_version_in_files_return_value_partial_update(tmp_path):
     # Verify file2 was not changed
     content2 = file2.read_text(encoding="utf-8")
     assert content2 == "some other content\n"
+
+
+def test_update_version_does_not_replace_longer_versions(tmp_path):
+    """Bumping 1.2.3 must not rewrite 11.2.3 or 1.2.30, which merely
+    contain it as a substring."""
+    # Arrange
+    version_file = tmp_path / "versions.py"
+    version_file.write_text(
+        'version = "1.2.3"\ndep = "11.2.3"\nother = "1.2.30"\ntag = "v1.2.3"\n'
+    )
+
+    # Act
+    bump.update_version_in_files(
+        "1.2.3",
+        "2.0.0",
+        [str(version_file)],
+        check_consistency=True,
+        encoding="utf-8",
+    )
+
+    # Assert
+    assert version_file.read_text(encoding="utf-8") == (
+        'version = "2.0.0"\ndep = "11.2.3"\nother = "1.2.30"\ntag = "v2.0.0"\n'
+    )
+
+
+def test_longer_version_alone_is_inconsistent(tmp_path):
+    """A file containing only 11.2.3 does not contain version 1.2.3, so
+    the consistency check must fail instead of rewriting it."""
+    # Arrange
+    version_file = tmp_path / "versions.py"
+    version_file.write_text('dep = "11.2.3"\n')
+
+    # Act / Assert
+    with pytest.raises(CurrentVersionNotFoundError):
+        bump.update_version_in_files(
+            "1.2.3",
+            "2.0.0",
+            [str(version_file)],
+            check_consistency=True,
+            encoding="utf-8",
+        )
+    assert version_file.read_text(encoding="utf-8") == 'dep = "11.2.3"\n'
