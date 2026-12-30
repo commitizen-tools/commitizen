@@ -143,6 +143,10 @@ update_changelog_on_bump = true
 
 Identify the files or glob patterns which should be updated with the new version.
 
+Commitizen resolves relative paths and glob patterns from the directory that
+contains the selected configuration file, even when you run `cz bump` from a
+subdirectory. Absolute paths are used as given.
+
 Commitizen will update its configuration file automatically when bumping,
 regardless of whether the file is present or not in `version_files`.
 

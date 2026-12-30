@@ -12,6 +12,7 @@ from commitizen.git import smart_open
 
 if TYPE_CHECKING:
     from collections.abc import Generator, Iterable
+    from pathlib import Path
 
     from commitizen.version_schemes import VersionProtocol
 
@@ -24,6 +25,7 @@ def update_version_in_files(
     check_consistency: bool,
     encoding: str,
     dry_run: bool = False,
+    base_dir: Path | None = None,
 ) -> list[str]:
     """Change old version to the new one in every file given.
 
@@ -32,11 +34,14 @@ def update_version_in_files(
     the package like `1.0.0`.
 
     In a dry run, check for inconsistencies without writing files.
-    Returns the list of updated files.
+    Resolve relative patterns against base_dir when supplied. Return paths
+    that Git can stage from the caller's working directory.
     """
     updated_files = []
 
-    for path, pattern in _resolve_files_and_regexes(version_files, current_version):
+    for path, pattern in _resolve_files_and_regexes(
+        version_files, current_version, base_dir=base_dir
+    ):
         current_version_found = False
         bumped_lines = []
 
@@ -72,11 +77,9 @@ def update_version_in_files(
 
 
 def _resolve_files_and_regexes(
-    patterns: Iterable[str], version: str
+    patterns: Iterable[str], version: str, *, base_dir: Path | None = None
 ) -> Generator[tuple[str, re.Pattern], None, None]:
-    """
-    Resolve all distinct files with their regexp from a list of glob patterns with optional regexp
-    """
+    """Match distinct file and regex pairs relative to the configuration directory."""
     filepath_set: set[tuple[str, str]] = set()
     for pattern in patterns:
         drive, tail = os.path.splitdrive(pattern)
@@ -84,7 +87,11 @@ def _resolve_files_and_regexes(
         filepath = drive + path
         regex = regex or re.escape(version)
 
-        filepath_set.update((path, regex) for path in iglob(filepath))
+        # Keep the directory literal even when its name contains glob characters.
+        root_dir = None if os.path.isabs(filepath) else base_dir
+        for match in iglob(filepath, root_dir=root_dir):
+            filename = str(root_dir / match) if root_dir is not None else match
+            filepath_set.add((filename, regex))
 
     return ((path, re.compile(regex)) for path, regex in sorted(filepath_set))
 
