@@ -370,6 +370,20 @@ def test_check_command_override_allowed_prefixes_config(config):
         )()
 
 
+def test_check_command_ignores_empty_allowed_prefixes_arg(config):
+    with pytest.raises(InvalidCommitMessageError):
+        commands.Check(
+            config=config,
+            arguments={"message": "utter nonsense", "allowed_prefixes": ["Merge", ""]},
+        )()
+
+
+def test_check_command_ignores_empty_allowed_prefixes_config(config):
+    config.settings["allowed_prefixes"] = ["Merge", ""]
+    with pytest.raises(InvalidCommitMessageError):
+        commands.Check(config=config, arguments={"message": "utter nonsense"})()
+
+
 def test_check_command_with_pipe_message(
     mocker: MockFixture, capsys, util: UtilFixture
 ):
