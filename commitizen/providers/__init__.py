@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, cast
 
 from commitizen.config.base_config import BaseConfig
 from commitizen.exceptions import VersionProviderUnknown
+from commitizen.providers.base_provider import VersionProvider
 from commitizen.providers.cargo_provider import CargoProvider
 from commitizen.providers.commitizen_provider import CommitizenProvider
 from commitizen.providers.composer_provider import ComposerProvider
@@ -16,7 +17,6 @@ from commitizen.providers.uv_provider import UvProvider
 
 if TYPE_CHECKING:
     from commitizen.config.base_config import BaseConfig
-    from commitizen.providers.base_provider import VersionProvider
 
 __all__ = [
     "CargoProvider",
@@ -27,6 +27,7 @@ __all__ = [
     "PoetryProvider",
     "ScmProvider",
     "UvProvider",
+    "VersionProvider",
     "get_provider",
 ]
 
