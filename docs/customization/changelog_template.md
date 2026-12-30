@@ -3,7 +3,7 @@
 Commitizen gives you the possibility to provide your own changelog template, by:
 
 - Providing one with your customization class
-- Providing one from the current working directory and setting it:
+- Providing a template file and setting its path:
   - Through the configuration file
   - As `--template` parameter to both `bump` and `changelog` commands
 - Either by providing a template with the same name as the default template
@@ -39,16 +39,17 @@ This snippet will:
 - search for it in the `templates` directory for `my_plugin` package
 - add the `key=value` variable in the template
 
-## Providing a Template from the Current Working Directory
+## Providing a Template File
 
-Users can provide their own template from their current working directory (your project root) by:
+You can provide your own template in one of these ways:
 
-- Providing a template with the same name (`CHANGELOG.md.j2` unless overridden by your custom class)
+- Providing a template with the same name in the current working directory (`CHANGELOG.md.j2` unless overridden by your custom class)
 - Setting your template path as `template` configuration
 - Giving your template path as `--template` parameter to `bump` and `changelog` commands
 
-!!! Note
-The path is relative to the current working directory, aka your project root most of the time.
+Relative paths start in the current working directory. You can also use an absolute path,
+for example `cz changelog --template /opt/templates/changes.j2`. With an absolute path,
+Jinja looks for included templates in the directory that contains the specified file.
 
 ## Template Variables
 

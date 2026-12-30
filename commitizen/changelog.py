@@ -32,6 +32,7 @@ from collections import OrderedDict, defaultdict
 from dataclasses import dataclass
 from datetime import date
 from itertools import chain
+from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from deprecated import deprecated
@@ -222,12 +223,13 @@ def _calculate_sorted_changes(
 
 
 def get_changelog_template(loader: BaseLoader, template: str) -> Template:
-    loader = ChoiceLoader(
-        [
-            FileSystemLoader("."),
-            loader,
-        ]
-    )
+    """Load an explicit file or look up a template in the project and plugin."""
+    path = Path(template)
+    if path.is_absolute():
+        loader = FileSystemLoader(path.parent)
+        template = path.name
+    else:
+        loader = ChoiceLoader([FileSystemLoader("."), loader])
     env = Environment(loader=loader, trim_blocks=True)
     return env.get_template(template)
 

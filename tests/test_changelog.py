@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, Any
 from unittest.mock import Mock
 
 import pytest
-from jinja2 import FileSystemLoader
+from jinja2 import FileSystemLoader, TemplateNotFound
 
 from commitizen import changelog, git
 from commitizen.commands.changelog import Changelog
@@ -1306,6 +1306,37 @@ def test_render_changelog_override_template_from_cwd_with_custom_name(
     )
     result = changelog.render_changelog(tree, loader, tpl_name)
     assert result == tpl
+
+
+def test_absolute_changelog_template(chdir: Path) -> None:
+    """Load the specified file and its sibling even when the same name exists locally."""
+    # Arrange
+    directory = chdir / "build templates"
+    directory.mkdir()
+    template = directory / "changes.j2"
+    template.write_text('{% include "header.j2" %}')
+    (directory / "header.j2").write_text("Release notes")
+    (chdir / template.name).write_text("Local template")
+
+    # Act
+    result = changelog.get_changelog_template(
+        ConventionalCommitsCz.template_loader, str(template)
+    )
+
+    # Assert
+    assert result.render() == "Release notes"
+
+
+def test_missing_absolute_changelog_template(chdir: Path) -> None:
+    """Do not substitute the bundled template for a missing absolute path."""
+    # Arrange
+    template = chdir / "missing" / "CHANGELOG.md.j2"
+
+    # Act and assert
+    with pytest.raises(TemplateNotFound):
+        changelog.get_changelog_template(
+            ConventionalCommitsCz.template_loader, str(template)
+        )
 
 
 def test_render_changelog_override_loader_and_template(
