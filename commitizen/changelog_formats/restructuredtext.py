@@ -52,7 +52,7 @@ class RestructuredText(BaseFormat):
             if unreleased_title_kind and unreleased_title_kind == kind:
                 out_metadata.unreleased_end = index
             # Try to find the latest release done
-            if version := self.tag_rules.search_version(title):
+            if version := self.search_version(title):
                 out_metadata.latest_version = version[0]
                 out_metadata.latest_version_tag = version[1]
                 out_metadata.latest_version_position = index

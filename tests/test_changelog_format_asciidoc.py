@@ -207,3 +207,42 @@ def test_get_metadata_custom_tag_format(
     changelog = tmp_path / format_with_tags.default_changelog_file
     changelog.write_text(content)
     assert format_with_tags.get_metadata(str(changelog)).latest_version == expected
+
+
+@pytest.mark.parametrize(
+    ("line_from_changelog", "output_version"),
+    [
+        pytest.param("== 1.0.0 (2021-06-11)", ("1.0.0", "v1.0.0"), id="bare"),
+        pytest.param(
+            "== link:https://x/compare/v0.9.0...v1.0.0[1.0.0] (2021-06-11)",
+            ("1.0.0", "v1.0.0"),
+            id="bare-after-compare-link",
+        ),
+        pytest.param(
+            "== link:https://x/compare/v0.9.0...v1.0.0[v1.0.0] (2021-06-11)",
+            ("1.0.0", "v1.0.0"),
+            id="tag-after-compare-link",
+        ),
+        pytest.param(
+            "== link:https://x/releases/1.0.0[v1.0.0] (2021-06-11)",
+            ("1.0.0", "v1.0.0"),
+            id="tag-after-bare-link",
+        ),
+    ],
+)
+def test_parse_version_from_title_use_bare_version(
+    config: BaseConfig,
+    line_from_changelog: str,
+    output_version: tuple[str, str],
+):
+    """With `changelog_use_bare_version`, the last version in the title is read (#562)."""
+    # Arrange
+    config.settings["tag_format"] = "v$version"
+    config.settings["changelog_use_bare_version"] = True
+    format = AsciiDoc(config)
+
+    # Act
+    version = format.parse_version_from_title(line_from_changelog)
+
+    # Assert
+    assert version == output_version

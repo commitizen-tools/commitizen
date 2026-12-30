@@ -17,7 +17,7 @@ class Textile(BaseFormat):
     def parse_version_from_title(self, line: str) -> VersionTag | None:
         if not self.RE_TITLE.match(line):
             return None
-        return self.tag_rules.search_version(line)
+        return self.search_version(line)
 
     def parse_title_level(self, line: str) -> int | None:
         m = self.RE_TITLE.match(line)

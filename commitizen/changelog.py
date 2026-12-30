@@ -45,6 +45,7 @@ from jinja2 import (
 
 from commitizen.exceptions import InvalidConfigurationError, NoCommitsFoundError
 from commitizen.tags import TagRules
+from commitizen.version_schemes import InvalidVersion
 
 if TYPE_CHECKING:
     from collections.abc import Generator, Iterable, Mapping, MutableMapping, Sequence
@@ -89,6 +90,22 @@ def get_commit_tag(commit: GitCommit, tags: list[GitTag]) -> GitTag | None:
     return next((tag for tag in tags if tag.rev == commit.rev), None)
 
 
+def get_release_title(tag: GitTag, rules: TagRules, use_bare_version: bool) -> str:
+    """Get the title of the release of a tag in the changelog.
+
+    By default, the title is the tag name (e.g. `v1.0.0`).
+    If `use_bare_version` is `True`, the title is the version without
+    the `tag_format` prefix and suffix (e.g. `1.0.0`).
+    If the tag does not match a tag format, the tag name is used.
+    """
+    if not use_bare_version:
+        return tag.name
+    try:
+        return str(rules.extract_version(tag))
+    except InvalidVersion:
+        return tag.name
+
+
 def generate_tree_from_commits(
     commits: list[GitCommit],
     tags: list[GitTag],
@@ -100,6 +117,7 @@ def generate_tree_from_commits(
     changelog_release_hook: ChangelogReleaseHook | None = None,
     rules: TagRules | None = None,
     during_version_bump: bool = False,
+    use_bare_version: bool = False,
 ) -> Generator[dict[str, Any], None, None]:
     pat = re.compile(changelog_pattern)
     map_pat = re.compile(commit_parser, re.MULTILINE)
@@ -120,7 +138,7 @@ def generate_tree_from_commits(
     if current_tag:
         used_tags.add(current_tag)
         if current_tag.name:
-            current_tag_name = current_tag.name
+            current_tag_name = get_release_title(current_tag, rules, use_bare_version)
             current_tag_date = current_tag.date
 
     commit_tag: GitTag | None = None
@@ -140,7 +158,7 @@ def generate_tree_from_commits(
             if changelog_release_hook:
                 release = changelog_release_hook(release, commit_tag)
             yield release
-            current_tag_name = commit_tag.name
+            current_tag_name = get_release_title(commit_tag, rules, use_bare_version)
             current_tag_date = commit_tag.date
             changes = defaultdict(list)
 
