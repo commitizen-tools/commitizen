@@ -686,6 +686,45 @@ def test_bump_with_changelog_to_stdout_dry_run_arg(
 
 
 @pytest.mark.usefixtures("tmp_commitizen_project")
+def test_bump_changelog_to_stdout_allow_no_commit(
+    util: UtilFixture, capsys: pytest.CaptureFixture
+):
+    """`--allow-no-commit` also applies to the changelog sent to stdout."""
+    # Arrange
+    util.create_file_and_commit("feat: first feature")
+    util.run_cli("bump", "--yes", "--changelog")
+    capsys.readouterr()
+
+    # Act
+    util.run_cli("bump", "--yes", "--allow-no-commit", "--changelog-to-stdout")
+    out, _ = capsys.readouterr()
+
+    # Assert
+    assert out.startswith("## 0.2.1")
+    assert git.tag_exist("0.2.1") is True
+
+
+@pytest.mark.usefixtures("tmp_commitizen_project")
+def test_bump_changelog_to_stdout_with_file_name(
+    util: UtilFixture, capsys: pytest.CaptureFixture
+):
+    """Only the new entries go to stdout when `--file-name` is not the default."""
+    # Arrange
+    util.create_file_and_commit("feat: first feature")
+    util.run_cli("bump", "--yes", "--changelog", "--file-name", "HISTORY.md")
+    util.create_file_and_commit("feat: second feature")
+    capsys.readouterr()
+
+    # Act
+    util.run_cli("bump", "--yes", "--changelog-to-stdout", "--file-name", "HISTORY.md")
+    out, _ = capsys.readouterr()
+
+    # Assert
+    assert "second feature" in out
+    assert "first feature" not in out
+
+
+@pytest.mark.usefixtures("tmp_commitizen_project")
 def test_bump_without_git_to_stdout_arg(
     util: UtilFixture, capsys: pytest.CaptureFixture
 ):
