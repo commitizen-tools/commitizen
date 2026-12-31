@@ -20,12 +20,24 @@ class VersionProvider(ABC):
     Abstract base class for version providers.
 
     Each version provider should inherit and implement this class.
+
+    Attributes:
+        config: The project configuration.
+        updated_files: Paths written by the provider for the bump commit.
+
+    Example:
+        ```python
+        provider.set_version("1.2.3")
+        print(provider.updated_files)
+        ```
     """
 
     config: BaseConfig
 
     def __init__(self, config: BaseConfig) -> None:
+        """Start with no files to include in the bump commit."""
         self.config = config
+        self.updated_files: list[str] = []
 
     @abstractmethod
     def get_version(self) -> str:
@@ -62,6 +74,7 @@ class FileProvider(VersionProvider):
         """
         with smart_open(path, "w", encoding=self._get_encoding()) as file:
             file.write(content)
+        self.updated_files.append(str(path))
 
 
 class JsonProvider(FileProvider):

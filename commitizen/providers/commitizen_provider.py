@@ -15,4 +15,7 @@ class CommitizenProvider(VersionProvider):
         raise NoVersionSpecifiedError()
 
     def set_version(self, version: str) -> None:
+        """Update the version and record the configuration file for the commit."""
         self.config.set_key("version", version)
+        if self.config.has_path:
+            self.updated_files.append(str(self.config.path))

@@ -6,6 +6,11 @@
 
 It analyzes your commits to determine the appropriate version increment according to semantic versioning principles.
 
+The bump commit includes the files the version provider updates, the configured
+[version files][version_files], and the changelog if requested.
+Git leaves changes to other files staged or unstaged as they were.
+Commit or stash unrelated edits in a release file first. Git commits the whole file.
+
 !!! note
 In the following documentation, the term "configuration file" refers to `pyproject.toml`, `.cz.toml` or other configuration files.
 
