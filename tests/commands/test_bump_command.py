@@ -14,6 +14,7 @@ from commitizen import cmd, defaults, git, hooks
 from commitizen.config.base_config import BaseConfig
 from commitizen.cz.conventional_commits import ConventionalCommitsCz
 from commitizen.exceptions import (
+    BumpCommitFailedError,
     BumpTagFailedError,
     CommitizenException,
     CurrentVersionNotFoundError,
@@ -829,6 +830,23 @@ def test_bump_preserves_unstaged_changes(pyproject: Path, util: UtilFixture) -> 
     }
     assert cmd.run(["git", "status", "--porcelain"]).out == " M README.md\n"
     assert Path("README.md").read_text() == "work in progress"
+
+
+@pytest.mark.usefixtures("tmp_commitizen_project")
+def test_bump_stops_when_staging_fails(util: UtilFixture, mocker: MockFixture) -> None:
+    """An ignored changelog must stop the release before Git commits or tags it."""
+    # Arrange
+    Path(".gitignore").write_text("CHANGELOG.md\n")
+    util.create_file_and_commit("fix: ignore changelog", ".gitignore")
+    commit = mocker.spy(git, "commit")
+
+    # Act
+    with pytest.raises(BumpCommitFailedError, match=r"CHANGELOG\.md"):
+        util.run_cli("bump", "--yes", "--changelog")
+
+    # Assert
+    commit.assert_not_called()
+    assert not git.tag_exist("0.1.1")
 
 
 def test_bump_leaves_unrelated_changes_staged(

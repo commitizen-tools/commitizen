@@ -410,6 +410,13 @@ def test_get_filenames_in_commit_with_git_reference(util: UtilFixture):
     assert second_filename not in filenames
 
 
+def test_get_unstaged_files_error(util: UtilFixture) -> None:
+    """A failed diff must not look like a clean working tree."""
+    util.mock_cmd(err="fatal: unable to read index", return_code=128)
+    with pytest.raises(GitCommandError, match="unable to read index"):
+        git.get_unstaged_files()
+
+
 def test_get_filenames_in_commit_error(util: UtilFixture):
     """Test that GitCommandError is raised when git command fails."""
     util.mock_cmd(err="fatal: bad object HEAD", return_code=1)
