@@ -351,7 +351,7 @@ def test_commit_cli_extra_args_parsing(mocker: MockFixture, commit_mock: MockTyp
 @pytest.mark.parametrize("editor", ["vim", None])
 def test_manual_edit(editor, config, mocker: MockFixture, tmp_path):
     mocker.patch("commitizen.git.get_core_editor", return_value=editor)
-    subprocess_mock = mocker.patch("subprocess.call")
+    subprocess_mock = mocker.patch("subprocess.call", return_value=0)
 
     mocker.patch("shutil.which", return_value=editor)
 
@@ -371,6 +371,46 @@ def test_manual_edit(editor, config, mocker: MockFixture, tmp_path):
         edited_message = commit_cmd.manual_edit(test_message)
         subprocess_mock.assert_called_once_with(["vim", str(temp_file)])
         assert edited_message == test_message.strip()
+
+
+@pytest.fixture
+def editor_script(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Use a git editor with a quoted path and an argument."""
+    script = tmp_path / "my editor.py"
+    script.write_text(
+        "import sys\n"
+        "assert sys.argv[1] == '--wait'\n"
+        "with open(sys.argv[2], 'a') as f:\n"
+        "    f.write(' (edited)')\n"
+    )
+    editor = f'"{Path(sys.executable).as_posix()}" "{script.as_posix()}"'
+    monkeypatch.setenv("GIT_EDITOR", f"{editor} --wait")
+
+
+@pytest.mark.usefixtures("staging_is_clean", "editor_script")
+def test_manual_edit_with_editor_arguments(config):
+    commit_cmd = commands.Commit(config, {"edit": True})
+
+    assert commit_cmd.manual_edit("feat: message") == "feat: message (edited)"
+
+
+@pytest.mark.usefixtures("staging_is_clean")
+@pytest.mark.parametrize("editor", ["git", "git --unknown-option"])
+def test_manual_edit_when_editor_fails(
+    editor: str, config, monkeypatch: pytest.MonkeyPatch
+):
+    """`git <file>` fails: the file is not a git command."""
+    monkeypatch.setenv("GIT_EDITOR", editor)
+    commit_cmd = commands.Commit(config, {"edit": True})
+
+    with pytest.raises(
+        RuntimeError, match="There was a problem with the editor"
+    ) as error:
+        commit_cmd.manual_edit("feat: message")
+
+    kept_file = Path(str(error.value).split("'")[-2])
+    assert kept_file.read_text() == "feat: message"
+    kept_file.unlink()
 
 
 @pytest.mark.usefixtures("staging_is_clean")
