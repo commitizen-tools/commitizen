@@ -339,6 +339,8 @@ class Bump:
                 "extras": self.extras,
                 "incremental": True,
                 "dry_run": dry_run,
+                "file_name": self.file_name,
+                "allow_no_commit": bool(self.arguments["allow_no_commit"]),
                 # governs logic for merge_prerelease
                 "during_version_bump": self.arguments["prerelease"] is None,
             }
@@ -353,11 +355,7 @@ class Bump:
 
             changelog_cmd = Changelog(
                 self.config,
-                {
-                    **changelog_args,  # type: ignore[typeddict-item]
-                    "file_name": self.file_name,
-                    "allow_no_commit": bool(self.arguments["allow_no_commit"]),
-                },
+                changelog_args,  # type: ignore[arg-type]
             )
             changelog_cmd()
             changelog_file_name = changelog_cmd.file_name
