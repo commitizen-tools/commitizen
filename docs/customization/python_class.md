@@ -345,7 +345,7 @@ class StrangeCommitizen(BaseCommitizen):
 If you want `commitizen` to catch your exception and print the message, you'll have to inherit `CzException`.
 
 ```python
-from commitizen.cz.exception import CzException
+from commitizen.cz.exceptions import CzException
 
 
 class NoSubjectProvidedException(CzException):
