@@ -43,7 +43,7 @@ class JiraCz(BaseCommitizen):
 
     def message(self, answers: dict) -> str:
         """Generate the message with the given answers."""
-        return f"answers['title'] (#answers['issue'])"
+        return f"{answers['title']} (#{answers['issue']})"
 
     def example(self) -> str:
         """Provide an example to help understand the style (OPTIONAL)
@@ -67,30 +67,72 @@ class JiraCz(BaseCommitizen):
         return "We use this because is useful"
 ```
 
-The next file required is `setup.py` modified from flask version.
+Next, add a `pyproject.toml` file to package the module and expose the `commitizen.plugin` entry point.
 
-```python title="setup.py"
-from setuptools import setup
+=== "uv / pip"
 
-setup(
-    name="JiraCommitizen",
-    version="0.1.0",
-    py_modules=["cz_jira"],
-    license="MIT",
-    long_description="this is a long description",
-    install_requires=["commitizen"],
-    entry_points={"commitizen.plugin": ["cz_jira = cz_jira:JiraCz"]},
-)
+    ```toml title="pyproject.toml"
+    [build-system]
+    requires = ["setuptools>=61.0"]
+    build-backend = "setuptools.build_meta"
+
+    [project]
+    name = "jira-commitizen"
+    version = "0.1.0"
+    description = "Custom Commitizen rules for Jira issues"
+    license = "MIT"
+    requires-python = ">=3.10"
+    dependencies = ["commitizen"]
+
+    [project.entry-points."commitizen.plugin"]
+    cz_jira = "cz_jira:JiraCz"
+
+    [tool.setuptools]
+    py-modules = ["cz_jira"]
+    ```
+
+    You can install it locally without uploading to PyPI:
+
+    ```sh
+    uv pip install .
+    # or: pip install .
+    ```
+
+=== "Poetry"
+
+    ```toml title="pyproject.toml"
+    [build-system]
+    requires = ["poetry-core>=2.0.0"]
+    build-backend = "poetry.core.masonry.api"
+
+    [project]
+    name = "jira-commitizen"
+    version = "0.1.0"
+    description = "Custom Commitizen rules for Jira issues"
+    license = "MIT"
+    requires-python = ">=3.10"
+    dependencies = ["commitizen"]
+
+    [project.entry-points."commitizen.plugin"]
+    cz_jira = "cz_jira:JiraCz"
+
+    [tool.poetry]
+    packages = [{ include = "cz_jira.py" }]
+    ```
+
+    Install it locally with:
+
+    ```sh
+    poetry install
+    ```
+
+So in the end, your project directory contains:
+
+```text
+.
+├── cz_jira.py
+└── pyproject.toml
 ```
-
-So in the end, we would have
-
-    .
-    ├── cz_jira.py
-    └── setup.py
-
-And that's it. You can install it without uploading to PyPI by simply
-doing `pip install .`
 
 ## Custom bump rules
 
@@ -387,18 +429,23 @@ class PluginCz(BaseCommitizen):
     ...
 ```
 
-and expose the class as entrypoint in your `setuptools`:
+and expose the class as an entry point in `pyproject.toml`:
 
-```python
-from setuptools import setup
+```toml title="pyproject.toml"
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
 
-setup(
-    name="MyPlugin",
-    version="0.1.0",
-    py_modules=["cz_plugin"],
-    entry_points={"commitizen.plugin": ["plugin = cz_plugin:PluginCz"]},
-    ...,
-)
+[project]
+name = "my-plugin"
+version = "0.1.0"
+dependencies = ["commitizen"]
+
+[project.entry-points."commitizen.plugin"]
+plugin = "cz_plugin:PluginCz"
+
+[tool.setuptools]
+py-modules = ["cz_plugin"]
 ```
 
 Then your plugin will be available under the name `plugin`.
