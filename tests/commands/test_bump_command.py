@@ -1361,6 +1361,46 @@ def test_bump_allow_no_commit_with_no_commit(
     assert "bump: version 1.0.0 → 1.0.1" in out
 
 
+def test_bump_changelog_to_stdout_respects_allow_no_commit(
+    tmp_commitizen_project, monkeypatch, util: UtilFixture, capsys
+):
+    monkeypatch.chdir(tmp_commitizen_project)
+    util.create_file_and_commit("feat: first")
+    util.run_cli("bump", "--yes", "--changelog")
+    _ = capsys.readouterr()
+
+    util.run_cli("bump", "--yes", "--changelog-to-stdout", "--allow-no-commit")
+    out, _ = capsys.readouterr()
+
+    assert "0.2.1" in out
+    assert git.tag_exist("0.2.1")
+
+
+def test_bump_changelog_to_stdout_respects_file_name(
+    tmp_commitizen_project, monkeypatch, util: UtilFixture, capsys
+):
+    monkeypatch.chdir(tmp_commitizen_project)
+    util.create_file_and_commit("feat: first")
+    util.run_cli("bump", "--yes", "--changelog")
+    Path("CHANGELOG.md").rename("HISTORY.md")
+    git.add("CHANGELOG.md", "HISTORY.md")
+    git.commit("fix: second")
+    _ = capsys.readouterr()
+
+    util.run_cli(
+        "bump",
+        "--yes",
+        "--changelog-to-stdout",
+        "--git-output-to-stderr",
+        "--file-name",
+        "HISTORY.md",
+    )
+    out, _ = capsys.readouterr()
+
+    assert "second" in out
+    assert "first" not in out
+
+
 def test_bump_allow_no_commit_with_no_eligible_commit(
     tmp_commitizen_project, monkeypatch, util: UtilFixture, capsys
 ):
