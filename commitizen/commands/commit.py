@@ -146,22 +146,28 @@ class Commit:
         that cannot encode all characters.
 
         Raises:
-            RuntimeError: If no editor is set or the editor is not found.
+            RuntimeError: If no editor is set or the editor fails.
         """
         editor = git.get_core_editor()
         if editor is None:
             raise RuntimeError("No 'editor' value given and no default available.")
-        exec_path = shutil.which(editor)
-        if exec_path is None:
-            raise RuntimeError(f"Editor '{editor}' not found.")
         encoding = self._get_commit_encoding()
         with tempfile.NamedTemporaryFile(
             mode="w", delete=False, encoding=encoding
         ) as file:
             file.write(message)
         file_path = file.name
-        argv = [exec_path, file_path]
-        subprocess.call(argv)
+        if exec_path := shutil.which(editor):
+            argv = [exec_path, file_path]
+        else:
+            # The editor can be a shell command, e.g. `code --wait`, or be known only
+            # to git, e.g. the vi in Git for Windows. A git alias runs it as git would.
+            argv = ["git", "-c", f"alias.cz-editor=!{editor}", "cz-editor", file_path]
+        if subprocess.call(argv) != 0:
+            raise RuntimeError(
+                f"There was a problem with the editor '{editor}'. "
+                f"The message is kept in '{file_path}'."
+            )
         message = Path(file_path).read_text(encoding=encoding).strip()
         os.unlink(file.name)
         return message
