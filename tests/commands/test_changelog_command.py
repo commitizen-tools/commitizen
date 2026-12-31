@@ -589,6 +589,22 @@ def test_breaking_change_content_v1_with_exclamation_mark(
 
 
 @pytest.mark.usefixtures("tmp_commitizen_project")
+def test_breaking_change_content_v1_with_scope_and_exclamation_mark(
+    capsys: pytest.CaptureFixture,
+    file_regression: FileRegressionFixture,
+    util: UtilFixture,
+):
+    """`cz bump` counts this commit as MAJOR, so the changelog must list it."""
+    commit_message = "chore(deps)!: drop support for py36"
+    util.create_file_and_commit(commit_message)
+    with pytest.raises(DryRunExit):
+        util.run_cli("changelog", "--dry-run")
+    out, _ = capsys.readouterr()
+
+    file_regression.check(out, extension=".md")
+
+
+@pytest.mark.usefixtures("tmp_commitizen_project")
 def test_breaking_change_content_v1_with_exclamation_mark_feat(
     capsys: pytest.CaptureFixture,
     file_regression: FileRegressionFixture,

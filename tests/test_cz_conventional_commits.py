@@ -1,3 +1,5 @@
+import re
+
 import pytest
 
 from commitizen.cz.conventional_commits.conventional_commits import (
@@ -173,3 +175,36 @@ def test_info(config):
     conventional_commits = ConventionalCommitsCz(config)
     info = conventional_commits.info()
     assert isinstance(info, str)
+
+
+@pytest.mark.parametrize(
+    ("message", "expected"),
+    [
+        (
+            "feat(users): add page",
+            {"change_type": "feat", "scope": "users", "breaking": None},
+        ),
+        (
+            "feat(users)!: add page",
+            {"change_type": "feat", "scope": "users", "breaking": "!"},
+        ),
+        ("chore!: add page", {"change_type": None, "scope": None, "breaking": "!"}),
+        (
+            "chore(deps)!: add page",
+            {"change_type": None, "scope": "deps", "breaking": "!"},
+        ),
+        ("feature!: add page", {"change_type": None, "scope": None, "breaking": "!"}),
+        ("chore: add page", None),
+        ("chore(deps): add page", None),
+        ("feature: add page", None),
+    ],
+)
+def test_commit_parser(message: str, expected: dict[str, str | None] | None):
+    """Types that are not listed are only parsed if they have a `!`."""
+    match = re.match(ConventionalCommitsCz.commit_parser, message)
+
+    if expected is None:
+        assert match is None
+    else:
+        assert match is not None
+        assert match.groupdict() == {**expected, "message": "add page"}
