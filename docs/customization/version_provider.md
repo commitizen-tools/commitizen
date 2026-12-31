@@ -46,6 +46,7 @@ class MyProvider(VersionProvider):
         """Write version to VERSION file."""
         version_file = Path("VERSION")
         version_file.write_text(f"{version}\n")
+        self.updated_files.append(str(version_file))
 ```
 
 ### Step 2: Register as an Entry Point
@@ -91,6 +92,7 @@ When creating a custom provider, keep these guidelines in mind:
 
 - **`get_version()`** should return a string representing the current version. If no version is found, you can return `"0.0.0"` or raise an appropriate exception.
 - **`set_version(version: str)`** should write the version to your chosen storage location. The version string will be properly formatted according to your `version_scheme` setting.
+- Add each path you write to `self.updated_files` so `cz bump` can commit it. `FileProvider._write_text` records the path for you. If the provider reports no paths, Commitizen detects tracked files that acquire unstaged changes during `set_version`.
 - The provider has access to `self.config`, which is a `BaseConfig` instance containing all Commitizen settings.
 - For file-based providers, consider using the `FileProvider` or `JsonProvider`/`TomlProvider` base classes from `commitizen.providers.base_provider` to simplify implementation.
 

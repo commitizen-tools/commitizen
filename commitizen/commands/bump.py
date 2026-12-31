@@ -34,6 +34,7 @@ from commitizen.version_schemes import (
 )
 
 if TYPE_CHECKING:
+    from commitizen.cmd import Command
     from commitizen.config import BaseConfig
 
 logger = getLogger("commitizen")
@@ -377,7 +378,13 @@ class Bump:
             )
         )
 
+        unstaged = git.get_unstaged_files()
         provider.set_version(str(new_version))
+        # Custom providers can write files without reporting their paths.
+        updated_files.extend(
+            getattr(provider, "updated_files", None)
+            or git.get_unstaged_files() - unstaged
+        )
 
         if self.pre_bump_hooks:
             hooks.run(
@@ -403,15 +410,12 @@ class Bump:
         if self.arguments.get("version_files_only"):
             raise ExpectedExit()
 
-        # FIXME: check if any changes have been staged
-        git.add(*updated_files)
-        c = git.commit(message, args=self._get_commit_args())
+        c = self._commit(message, updated_files)
         if self.retry and c.return_code != 0 and self.changelog_flag:
             # Maybe pre-commit reformatted some files? Retry once
             logger.debug("1st git.commit error: %s", c.err)
             logger.info("1st commit attempt failed; retrying once")
-            git.add(*updated_files)
-            c = git.commit(message, args=self._get_commit_args())
+            c = self._commit(message, updated_files)
         if c.return_code != 0:
             err = c.err.strip() or c.out
             raise BumpCommitFailedError(f'2nd git.commit error: "{err}"')
@@ -462,8 +466,14 @@ class Bump:
         else:
             out.success("Done!")
 
-    def _get_commit_args(self) -> list[str]:
-        commit_args = ["-a"]
+    def _commit(self, message: str, files: list[str]) -> Command:
+        """Stage new files and leave unrelated changes in the index and worktree."""
+        paths = [f":(literal){path}" for path in files]
+        if paths:
+            result = git.add(*paths)
+            if result.return_code:
+                raise BumpCommitFailedError(result.err)
+        args = ["--only", *paths]
         if self.no_verify:
-            commit_args.append("--no-verify")
-        return commit_args
+            args.append("--no-verify")
+        return git.commit(message, args=args)

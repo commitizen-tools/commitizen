@@ -809,6 +809,45 @@ def test_bump_changelog_command_commits_untracked_changelog_and_version_files(
     assert version_filepath in commit_file_names
 
 
+def test_bump_preserves_unstaged_changes(pyproject: Path, util: UtilFixture) -> None:
+    """Keep unrelated work out of the release commit (issue #1939)."""
+    # Arrange
+    with pyproject.open("a", encoding="utf-8") as config:
+        config.write('version_files = ["VERSION"]\n')
+    Path("VERSION").write_text("0.1.0")
+    util.create_file_and_commit("fix: correct spelling", "README.md")
+    Path("README.md").write_text("work in progress")
+
+    # Act
+    util.run_cli("bump", "--yes", "--changelog")
+
+    # Assert
+    assert set(git.get_filenames_in_commit()) == {
+        "pyproject.toml",
+        "VERSION",
+        "CHANGELOG.md",
+    }
+    assert cmd.run(["git", "status", "--porcelain"]).out == " M README.md\n"
+    assert Path("README.md").read_text() == "work in progress"
+
+
+def test_bump_leaves_unrelated_changes_staged(
+    pyproject: Path, util: UtilFixture
+) -> None:
+    """A changelog name with brackets must not match another staged file."""
+    # Arrange
+    util.create_file_and_commit("fix: correct spelling", "log1.md")
+    Path("log1.md").write_text("staged work")
+    git.add("log1.md")
+
+    # Act
+    util.run_cli("bump", "--yes", "--changelog", "--file-name", "log[1].md")
+
+    # Assert
+    assert set(git.get_filenames_in_commit()) == {pyproject.name, "log[1].md"}
+    assert cmd.run(["git", "status", "--porcelain"]).out == "M  log1.md\n"
+
+
 @pytest.mark.parametrize(
     "testargs",
     [
@@ -982,16 +1021,25 @@ def test_bump_with_hooks_and_increment(
 
 
 @pytest.mark.usefixtures("tmp_git_project")
-def test_bump_use_version_provider(mocker: MockFixture, util: UtilFixture):
-    mock = mocker.MagicMock(name="provider")
+def test_bump_use_version_provider(mocker: MockFixture, util: UtilFixture) -> None:
+    """Include files written by a custom provider with the original API."""
+    # Arrange
+    version = Path("VERSION")
+    version.write_text("0.0.0")
+    mock = mocker.MagicMock(name="provider", spec=["get_version", "set_version"])
+    mock.set_version.side_effect = version.write_text
     mock.get_version.return_value = "0.0.0"
     get_provider = mocker.patch(
         "commitizen.commands.bump.get_provider", return_value=mock
     )
 
     util.create_file_and_commit("fix: fake commit")
+
+    # Act
     util.run_cli("bump", "--yes", "--changelog")
 
+    # Assert
+    assert set(git.get_filenames_in_commit()) == {"CHANGELOG.md", "VERSION"}
     assert git.tag_exist("0.0.1") is True
     get_provider.assert_called_once()
     mock.get_version.assert_called_once()

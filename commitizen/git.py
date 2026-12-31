@@ -305,6 +305,14 @@ def find_git_project_root() -> Path | None:
     return Path(c.out.strip())
 
 
+def get_unstaged_files() -> set[str]:
+    """Return tracked files with unstaged changes, relative to the working directory."""
+    c = cmd.run(["git", "diff", "--no-ext-diff", "--relative", "--name-only", "-z"])
+    if c.return_code:
+        raise GitCommandError(c.err)
+    return set(c.out.split("\0")[:-1])
+
+
 def is_staging_clean() -> bool:
     """Check if staging is clean."""
     c = cmd.run(["git", "diff", "--no-ext-diff", "--cached", "--name-only"])
