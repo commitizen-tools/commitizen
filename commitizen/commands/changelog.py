@@ -18,7 +18,7 @@ from commitizen.exceptions import (
 )
 from commitizen.git import GitTag, smart_open
 from commitizen.tags import TagRules
-from commitizen.version_schemes import get_version_scheme
+from commitizen.version_schemes import InvalidVersion, get_version_scheme
 
 if TYPE_CHECKING:
     from collections.abc import Generator, Iterable
@@ -132,7 +132,8 @@ class Changelog:
     def _find_incremental_rev(self, latest_version: str, tags: Iterable[GitTag]) -> str:
         """Try to find the 'start_rev'.
 
-        We use a similarity approach. We know how to parse the version from the markdown
+        A tag for the changelog version is looked up first. When there is none,
+        we use a similarity approach. We know how to parse the version from the markdown
         changelog, but not the whole tag, we don't even know how's the tag made.
 
         This 'smart' function tries to find a similarity between the found version number
@@ -142,12 +143,19 @@ class Changelog:
         on our experience.
         """
         SIMILARITY_THRESHOLD = 0.89
+        tag_list = list(tags)
+        try:
+            exact_tag = self.tag_rules.find_tag_for(tag_list, latest_version)
+        except InvalidVersion:
+            exact_tag = None
+        if exact_tag is not None:
+            return exact_tag.name
         scores_and_tag_names: Generator[tuple[float, str]] = (
             (
                 score,
                 tag.name,
             )
-            for tag in tags
+            for tag in tag_list
             if (
                 score := SequenceMatcher(
                     None, latest_version, strip_local_version(tag.name)

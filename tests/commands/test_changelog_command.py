@@ -1751,3 +1751,71 @@ def test_changelog_template_incremental_variable(
     util.run_cli("changelog", "--file-name", target, "--incremental")
     out = Path(target).read_text(encoding="utf-8")
     file_regression.check(out, extension=".incremental.md")
+
+
+@pytest.mark.usefixtures("tmp_commitizen_project")
+def test_find_incremental_rev_prefers_exact_tag(config: BaseConfig):
+    config.settings["tag_format"] = "release-$version"
+    changelog = Changelog(
+        config,
+        {"unreleased_version": None, "incremental": True, "dry_run": True},
+    )
+    tags = [
+        git.GitTag("release-1.1.0", "rev1", "2021-06-10"),
+        git.GitTag("release-1.2.0", "rev2", "2021-06-11"),
+    ]
+
+    assert changelog._find_incremental_rev("1.2.0", tags) == "release-1.2.0"
+    assert changelog._find_incremental_rev("1.1.0", tags) == "release-1.1.0"
+
+
+@pytest.mark.usefixtures("tmp_commitizen_project")
+def test_find_incremental_rev_falls_back_to_similarity(config: BaseConfig):
+    changelog = Changelog(
+        config,
+        {"unreleased_version": None, "incremental": True, "dry_run": True},
+    )
+    tags = [
+        git.GitTag("v1.2.0", "rev1", "2021-06-10"),
+        git.GitTag("1.1.0", "rev2", "2021-06-09"),
+    ]
+
+    assert changelog._find_incremental_rev("v1.2.0", tags) == "v1.2.0"
+    with pytest.raises(NoRevisionError):
+        changelog._find_incremental_rev("v9.9.9", tags)
+
+
+@pytest.mark.usefixtures("tmp_commitizen_project")
+@pytest.mark.freeze_time("2021-06-11")
+def test_changelog_release_after_devrelease_bump(
+    tmp_commitizen_project: Path,
+    changelog_path: Path,
+    util: UtilFixture,
+):
+    """A regular bump right after a dev release must find the dev tag (#1180)."""
+    (tmp_commitizen_project / "pyproject.toml").write_text(
+        dedent(
+            """\
+            [tool.commitizen]
+            version = "0.1.0"
+            update_changelog_on_bump = true
+            changelog_merge_prerelease = true
+            tag_format = "v$version"
+            """
+        ),
+        encoding="utf-8",
+    )
+    util.create_file_and_commit("feat: first feature")
+    util.create_tag("v0.1.0", annotated=True)
+    util.create_file_and_commit("feat: second feature")
+
+    util.run_cli("bump", "--devrelease", "1", "--yes")
+    assert git.tag_exist("v0.2.0.dev1") is True
+
+    util.create_file_and_commit("feat: third feature")
+    util.run_cli("bump", "--yes")
+
+    assert git.tag_exist("v0.2.0") is True
+    changelog = changelog_path.read_text(encoding="utf-8")
+    assert changelog.startswith("## v0.2.0 (2021-06-11)\n")
+    assert "## v0.1.0 (" in changelog
