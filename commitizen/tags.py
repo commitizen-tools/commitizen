@@ -108,9 +108,20 @@ class TagRules:
         """
         tag_regexes = get_tag_regexes(self.scheme.parser.pattern)
         format_regex = tag_pattern.replace("*", "(?:.*?)") if star else tag_pattern
-        for pattern, regex in tag_regexes.items():
-            format_regex = format_regex.replace(pattern, regex)
-        return format_regex
+        seen: set[str] = set()
+
+        def substitute(match: re.Match[str]) -> str:
+            placeholder = match.group(0)
+            name = placeholder.strip("${}")
+            if name in seen:
+                # A group name can be defined only once in a pattern, so a
+                # repeated placeholder has to match the same text as the first.
+                return f"(?({name})(?P={name}))"
+            seen.add(name)
+            return tag_regexes[placeholder]
+
+        placeholders = "|".join(map(re.escape, tag_regexes))
+        return re.sub(placeholders, substitute, format_regex)
 
     def _version_tag_error(self, tag: str) -> str:
         """Format the error message for an invalid version tag"""
