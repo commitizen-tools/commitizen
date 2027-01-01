@@ -1,3 +1,4 @@
+import hashlib
 import os
 import re
 import tempfile
@@ -24,8 +25,13 @@ def strip_local_version(version: str) -> str:
 
 
 def get_backup_file_path() -> Path:
+    """Locate the commit backup, shortening names that exceed filesystem limits."""
     project_root = git.find_git_project_root()
     project = project_root.as_posix().replace("/", "%") if project_root else ""
 
     user = os.environ.get("USER", "")
-    return Path(tempfile.gettempdir(), f"cz.commit%{user}%{project}.backup")
+    filename = f"cz.commit%{user}%{project}.backup"
+    if len(os.fsencode(filename)) > 255:
+        project = hashlib.sha256(os.fsencode(project)).hexdigest()
+        filename = f"cz.commit%{user}%{project}.backup"
+    return Path(tempfile.gettempdir(), filename)
