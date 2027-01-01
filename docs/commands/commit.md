@@ -50,6 +50,8 @@ cz c -a -- -n            # Stage all changes and skip the pre-commit and commit-
 - Set `retry_after_failure: true` in your configuration to automatically retry
 - Use `cz commit --no-retry` to force a new commit message prompt
 
+Backup filenames are shortened for long project paths so failed commit messages can still be saved and retried.
+
 ### Message Length Control
 
 Control the length of your commit messages using the `-l` or `--message-length-limit` option:
