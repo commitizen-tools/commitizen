@@ -220,3 +220,32 @@ def test_monorepo_get_version_tags_filters_sibling_components(
     captured = capsys.readouterr()
     assert "unexpected-tag" in captured.err
     assert "1.0.0-library-z" not in captured.err
+
+
+@pytest.mark.parametrize(
+    ("tag_format", "tag", "mismatch"),
+    [
+        ("$version/$version", "1.2.3/1.2.3", "1.2.3/1.2.4"),
+        (
+            "release-${major}.x/v${major}.${minor}.${patch}",
+            "release-1.x/v1.2.3",
+            "release-2.x/v1.2.3",
+        ),
+        (
+            "v$major.$minor.$patch$prerelease/$major.$minor$prerelease",
+            "v1.2.3/1.2",
+            "v1.2.3/1.3",
+        ),
+    ],
+)
+def test_repeated_placeholder_in_tag_format(tag_format: str, tag: str, mismatch: str):
+    """A placeholder used twice in ``tag_format`` must not break the tag regex,
+    and both occurrences must match the same text.
+    """
+    # Arrange
+    rules = TagRules(tag_format=tag_format)
+
+    # Act and assert
+    assert rules.is_version_tag(tag) is True
+    assert rules.is_version_tag(mismatch) is False
+    assert str(rules.extract_version(_git_tag(tag))) == "1.2.3"
