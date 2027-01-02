@@ -44,6 +44,8 @@ cz c -a -- -n            # Stage all changes and skip the pre-commit and commit-
 !!! warning
     The `--signoff` option (or `-s`) is now recommended being used with the new syntax: `cz commit -- -s`. The old syntax `cz commit --signoff` is deprecated and will be removed in v5.
 
+To sign off every commit without passing `-s` each time, set [`always_signoff`](../config/commit.md#always_signoff) in your configuration.
+
 ### Retry
 
 - Use `cz commit --retry` to reuse the last commit message after a failed commit attempt
