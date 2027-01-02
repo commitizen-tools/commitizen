@@ -38,3 +38,17 @@ Sets the character encoding to be used when parsing commit messages.
 - Default: `False`
 
 Retries failed commit when running `cz commit`.
+
+## `always_signoff`
+
+- Type: `bool`
+- Default: `False`
+
+Adds a `Signed-off-by` line to every commit made with `cz commit`, as `git commit -s` does. Git takes the name and email from your git configuration. This is useful for projects that require the [Developer Certificate of Origin (DCO)](https://developercertificate.org/).
+
+```toml title="pyproject.toml"
+[tool.commitizen]
+always_signoff = true
+```
+
+To sign off a single commit instead, run `cz commit -- -s`.
